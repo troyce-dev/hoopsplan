@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basketball Practice Planner</title>
+<meta name="claude:search" content="A daily basketball practice planner. Pick full or half court, an age level from 8U to high school, the point in the season and the skills to focus on, and it builds a clock-timed practice from a drill library sorted by ball handling, passing, shooting, finishing, post play, defense, rebounding, transition and team offense and defense. Shows a printable coach's practice sheet with court diagrams and makes player skill handouts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* A coach's clipboard for the gym: sticky scoreboard header, practice as a clock-timed run sheet with court diagrams.
+   Navy ink, basketball-orange accent, hardwood diagrams. Barlow Condensed headings, Barlow body. */
+:root{
+  --bg:#f3f2ef; --surface:#ffffff; --ink:#15203a; --muted:#59637a; --line:#dcd9d2;
+  --accent:#1d3a7a; --accent-ink:#ffffff; --soft:#e8ecf6; --hi:#e2571b; --hi-ink:#ffffff;
+  --good:#17754b; --good-soft:#dff3e8; --warn:#a85a08; --warn-soft:#fbecd6; --bad:#b3261e; --bad-soft:#fbe3e0;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1320; --surface:#181e30; --ink:#e9ecf4; --muted:#a0a9bd; --line:#2c3550;
+  --accent:#93acff; --accent-ink:#0f1320; --soft:#222b45; --hi:#ff8a4c; --hi-ink:#1d0b00;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1320; --surface:#181e30; --ink:#e9ecf4; --muted:#a0a9bd; --line:#2c3550;
+  --accent:#93acff; --accent-ink:#0f1320; --soft:#222b45; --hi:#ff8a4c; --hi-ink:#1d0b00;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:1.5rem} h2{font-size:1.6rem} h3{font-size:1.3rem}
+p{margin:0} a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:16px;padding-right:16px}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:3px solid var(--hi)}
+.top-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:12px 6px}
+.top-row svg{flex:none}
+.top-row .team{color:var(--muted);font-size:.9rem;min-width:0;flex:1}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{font:600 1.05rem var(--display);letter-spacing:.03em;text-decoration:none;color:var(--muted);padding:8px 12px;border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-3px}
+nav.tabs a.on{color:var(--ink);border-color:var(--accent)}
+main{padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font:600 .9rem var(--display);letter-spacing:.02em;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.9rem;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;max-width:100%}
+textarea{min-height:60px;resize:vertical;width:100%}
+button{font:600 .92rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{font:600 1.15rem var(--display);letter-spacing:.03em;padding:10px 20px;min-height:44px}
+button.ghost{border-color:transparent;background:none;color:var(--accent);padding:7px 6px}
+button.sm{font-size:.82rem;padding:4px 9px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border-radius:99px;font-weight:500;padding:5px 12px;font-size:.88rem}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.on.g{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.chip.on.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.chip.on.b{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-block;font:600 .82rem var(--display);letter-spacing:.02em;border-radius:4px;padding:1px 7px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.tag.hi{background:var(--hi);color:var(--hi-ink)} .tag.g{background:var(--good-soft);color:var(--good)} .tag.w{background:var(--warn-soft);color:var(--warn)} .tag.b{background:var(--bad-soft);color:var(--bad)} .tag.n{background:var(--bg);color:var(--muted)}
+.daybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daybar h2{flex:1;min-width:200px}
+.daybar>button{min-width:44px;font-size:1.2rem}
+.q{display:flex;flex-direction:column;gap:6px}
+.q>b{font-weight:600}
+.hint{font-size:.86rem;color:var(--muted);background:var(--soft);border-radius:6px;padding:6px 10px}
+.hint kbd{font:600 .8rem var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--ink)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:6px 10px;font-size:.9rem;font-weight:500}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:500;z-index:20;max-width:90vw}
+.bld{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.bld{grid-template-columns:minmax(0,1fr)}}
+.pk-panel{position:sticky;top:100px;max-height:calc(100vh - 114px);overflow:hidden;gap:10px}
+.pk-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pk-filters select{width:100%}
+@media (max-width:820px){.pk-panel{position:static;max-height:none;overflow:visible}.pklist{max-height:60vh}}
+.pklist{overflow:auto;flex:1 1 auto;min-height:140px;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
+.pk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.pk.in{border-color:var(--accent)} .pk.off{opacity:.7}
+.pk-add{all:unset;cursor:pointer;padding:7px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-add:hover,.pk-add:focus-visible{background:var(--soft);border-radius:8px}
+.pk-n{font-weight:600;line-height:1.25}
+.pk-m{font-size:.8rem;color:var(--muted)}
+.pk-fav{all:unset;cursor:pointer;font-size:1.15rem;padding:8px 12px;color:var(--muted)}
+.pk-fav.on{color:var(--hi)}
+button.dash{border:2px dashed var(--line);background:transparent;color:var(--accent);font-weight:600;width:100%}
+.bl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.brow{display:grid;grid-template-columns:20px 26px minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 6px;background:var(--surface)}
+.brow:focus{outline:2px solid var(--accent);outline-offset:2px}
+.brow.banned{opacity:.6}
+.hdl{cursor:grab;touch-action:none;color:var(--muted);font-size:1.1rem;text-align:center;user-select:none;padding-top:4px}
+.bn{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;font-size:.72rem;display:grid;place-items:center;flex:none}
+.bmain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.bname{all:unset;cursor:pointer;font-weight:600;line-height:1.3}
+.bname:hover{color:var(--accent)} .bname:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+.bnum{width:70px}
+.bdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.bdet-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bdet-grid>div:first-child{flex:1 1 260px;min-width:0}.bdet-fig{flex:0 1 330px;min-width:200px}
+.bedit{display:flex;flex-direction:column;gap:8px}.bedit textarea,.bedit input[type=text]{width:100%;font:inherit;font-size:15px}
+.bdet-fig svg{width:100%;height:auto;display:block;border-radius:6px}
+.subrow{gap:6px;flex-wrap:nowrap}.subrow select{flex:1;min-width:0}.slab{width:110px}
+@media (max-width:520px){.subrow{flex-wrap:wrap}}
+.xbtn{min-width:36px;font-size:1.1rem;line-height:1}
+.brow.drop{box-shadow:0 -3px 0 var(--accent)} .brow.drop-end{box-shadow:0 3px 0 var(--accent)} .brow.dragging{opacity:.45}
+.sheet-wrap{overflow-x:auto}
+.sd-ed{position:relative;cursor:pointer;border-radius:6px}.sd-ed:hover,.sd-ed:focus{box-shadow:0 0 0 2px #1d3a7a;outline:none}.sd-pen{position:absolute;top:4px;right:6px;font-size:12px;font-weight:700;color:#1d3a7a;opacity:.55}.sd-ed:hover .sd-pen{opacity:1}
+.sd-editing{background:#f4f6fb;box-shadow:0 0 0 2px #1d3a7a;border-radius:6px;padding:10px}
+.hpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:18px;align-items:center}
+.hero svg{width:100%;height:auto;border-radius:8px;display:block}
+@media (max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:240px}}
+@media print{header.top,.noprint,#toast{display:none!important}body{background:#fff!important}main{padding:0!important;gap:0!important}.wrap{max-width:none!important;padding:0!important}.sheet{padding:0!important;background:#fff!important}.sheet-wrap{overflow:visible}@page{size:letter;margin:.35in}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div class="top-row"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="#e2571b" stroke="#15203a" stroke-width="1.5"/><path d="M1.5 14h25M14 1.5v25M5 5c4 4 4 14 0 18M23 5c-4 4-4 14 0 18" fill="none" stroke="#15203a" stroke-width="1.3"/></svg><h1>Basketball Practice Planner</h1><span class="team" id="teamname"></span></div>
+  <nav class="tabs" id="tabs"><a href="#today">Day plan</a><a href="#sheet">Practice sheet</a><a href="#handouts">Handouts</a></nav>
+</div></header>
+<div class="wrap"><main id="view"><p>Loading…</p></main></div>
+<div id="toast" hidden></div>
+<script>{
+/* ---------- reference data ---------- */
+const CATS=[
+ ['warm','Warm-up'],['ball','Ball handling'],['pass','Passing & catching'],['shoot','Shooting'],['fin','Finishing & layups'],['post','Post play'],
+ ['def','Individual defense'],['reb','Rebounding'],['trans','Transition'],['off','Team offense'],['tdef','Team defense'],['sit','Special situations'],['cond','Conditioning'],['game','Games & scrimmage']];
+const CATN=Object.fromEntries(CATS.concat([['x','Team']]));
+/* skills: key -> [category, label, what we look for] */
+const SK={
+ dyn:['warm','Dynamic warm-up',['Every movement through a full range, not rushed.','Light sweat before the first shot.']],
+ land:['warm','Jumping & landing',['Land soft on both feet, knees over toes, never caving in.','Hips back and chest up when you land.','Stick the landing for a count of two.']],
+ pound:['ball','Control & pound dribble',['Dribble hard: the ball comes back to your hand faster.','Eyes up: see the rim and the defense, not the ball.','Fingertips, not the palm. Ball at hip height or lower.']],
+ weak:['ball','Weak hand',['Do every move with both hands, weak hand first.','Same speed with the weak hand before you add moves.']],
+ moves:['ball','Change of direction',['Crossover low and tight, below the knee.','Plant the outside foot and push off it to change direction.','Protect the ball with the off arm and your body.']],
+ pace:['ball','Change of pace & speed dribble',['Speed dribble: push the ball out in front and run to it.','Slow, then explode: the change of speed beats the defender.']],
+ bpress:['ball','Handling pressure',['Stay low, keep your body between the defender and the ball.','Retreat dribble to make space, then attack.','Never pick up the dribble without a pass or shot ready.']],
+ tthreat:['ball','Triple threat & jab',['Ball on the hip, knees bent: ready to shoot, pass or drive.','Jab hard and short: read the defender’s reaction.','Keep the pivot foot down until the ball leaves your hand.']],
+ chest:['pass','Chest & bounce passes',['Step toward the target and snap the thumbs down.','Bounce pass hits the floor two-thirds of the way to the target.','Pass to the target hand, away from the defender.']],
+ ppress:['pass','Passing vs pressure',['Pivot to create a passing lane.','Fake a pass to make a pass.','Pass around the defender: high or low, never through.']],
+ feed:['pass','Post entry & feeding',['Feed the post away from the defender’s hand.','Bounce pass to the post when the defender is fronting high.']],
+ catchk:['pass','Catching & meeting the pass',['Show a target hand and call for it.','Meet the pass: step to the ball, catch with two hands.','Catch on the move into a jump stop or 1-2 stop.']],
+ form:['shoot','Shooting form',['Balance: feet shoulder width, shooting foot slightly forward.','Eyes on the rim early. Elbow under the ball.','Follow through: wrist snaps, fingers point into the rim, hold it.','Same shot every time, from the legs up.']],
+ ft:['shoot','Free throws',['Same routine every time: dribbles, breath, shoot.','Legs into the shot. Hold the follow-through until the ball lands.']],
+ cs:['shoot','Catch & shoot footwork',['Hands ready before the catch, knees bent.','Hop or 1-2 step into the shot, feet square to the rim.','Catch it shooting: no dip, no extra motion.']],
+ pullup:['shoot','Pull-up jumper',['Hard last dribble, then a quick stop.','Go straight up and land where you took off.']],
+ three:['shoot','3-point range',['Range comes from the legs, not the arms.','Same release as a midrange shot: do not push it.']],
+ screens:['shoot','Shooting off screens',['Set up your defender: walk him in, then sprint off the screen.','Shoulder to hip with the screener.','Curl if he trails, fade if he goes under.']],
+ layup:['fin','Layups with both hands',['Right side: right hand, left foot takeoff. Left side: left hand, right foot.','High knee drives you up.','Use the backboard: the top corner of the square.']],
+ power:['fin','Power finish',['Jump stop, two feet, chin the ball.','Go up strong through the defender, finish high.']],
+ moves2:['fin','Finishing moves',['Reverse: use the rim to protect the ball.','Euro step: long step one way, then the other, ball protected.','Read the shot blocker before you leave the floor.']],
+ contactf:['fin','Finishing through contact',['Lead with the shoulder, keep the ball high and away.','Expect the contact and finish anyway: and-one.']],
+ postfw:['post','Post moves & footwork',['Catch, chin the ball, check the middle over your shoulder.','Drop step: drop the foot on the side the defender is not on.','Up and under: real shot fake, step through low.']],
+ seal:['post','Sealing & posting up',['Wide base, low, arm bar on the defender.','Show a big target with the hand away from the defender.','Hold the seal until the ball arrives.']],
+ hooks:['post','Hook shot',['Shoulders turned, body between the defender and the ball.','Off hand protects, shooting arm goes up and over.']],
+ stance:['def','Stance & slides',['Feet wider than shoulders, butt down, back flat, hands active.','Slide: push off the trail foot, never click the heels.','Stay low: the head never bobs up and down.']],
+ onball:['def','On-ball defense',['An arm’s length away, nose on the ball.','Force the ball to one side. Do not let it go middle.','Contain the dribble before you reach for the ball.']],
+ closeout:['def','Closeouts',['Sprint the first half, chop-chop the second half.','Hands high to take away the shot, weight back to stop the drive.']],
+ deny:['def','Denial & help side',['One pass away: deny with your hand in the lane.','Two passes away: help side, see ball and man.','Jump to the ball on every pass.']],
+ help:['def','Help & recover',['Stop the ball at the help line, then recover to your man.','Talk: “Ball!”, “Help!”, “I’ve got help!”']],
+ charge:['def','Taking a charge',['Beat the driver to the spot outside the restricted circle.','Chest square, take it in the chest, sit and roll back.']],
+ box:['reb','Boxing out',['See your man, hit him, then go get the ball.','Wide base, butt into his thighs, arms up and wide.','Every shot is a miss: everyone boxes out.']],
+ offreb:['reb','Offensive rebounding',['Assume a miss and crash on every shot.','Avoid the box-out: spin or swim around, never stop moving.','Long shot, long rebound: go opposite the shot.']],
+ outlet:['reb','Rebound & outlet',['Rebound with two hands, chin it, pivot to the outside.','Outlet to the wing at the free-throw line extended.']],
+ lanes:['trans','Filling the lanes',['Run wide: wings sprint the sideline lanes to the corner.','Rim runner sprints to the rim on every change of possession.']],
+ numbers:['trans','Advantage breaks',['Attack the middle and make the defender commit.','Two-on-one: stay wide, pass early, finish at the rim.']],
+ getback:['trans','Getting back on defense',['Sprint back looking over your shoulder.','First back protects the rim, the next stops the ball.','Talk: find your man on the way back.']],
+ spacing:['off','Spacing',['Stay 15 to 18 feet apart.','Fill the open spot when a teammate drives or cuts.']],
+ cut:['off','Cutting',['V-cut: walk in, then cut hard to the ball.','Backdoor when the defender overplays.','Give and go: pass, then cut hard to the rim.']],
+ screen:['off','Setting & using screens',['Screener: wide base, stand still, arms in.','Cutter: set up the defender, go shoulder to hip.','The screener is often the one who gets open: slip or roll.']],
+ pnr:['off','Pick-and-roll',['Ball handler: wait for the screen, read the big.','Screener: sprint into the screen, roll or pop on contact.']],
+ zoneo:['off','Attacking zone defense',['Attack the gaps between two defenders.','Ball moves faster than the zone: skip passes.','Get the ball to the high post and the short corner.']],
+ shellk:['tdef','Help-side positioning',['Ball, you, man: always in a flat triangle.','Move on the flight of the pass, not on the catch.','Everybody talks.']],
+ bsdef:['tdef','Defending screens',['Call the screen early: “Screen left!”','Fight over the top on shooters; go under on non-shooters.','Switch only on the coach’s call.']],
+ zoned:['tdef','Zone defense',['Hands up and active in passing lanes.','Move on every pass: ball side up, help side down.','Box out your area on every shot.']],
+ pressd:['tdef','Press defense',['Trap with knees and feet, not with the hands.','Interceptors read the passer’s eyes.','Run back fast if the press is broken.']],
+ oob:['sit','Out-of-bounds plays',['Inbounder slaps the ball to start.','Everyone knows their spot and the second option.']],
+ pbreak:['sit','Breaking the press',['Inbound quickly before the press sets up.','Meet passes; middle of the floor is the release.','Do not dribble into the trap: pass out of it.']],
+ clock:['sit','End of game & clock',['Know the score, time, timeouts and fouls.','Down 3: no free throws, take the open three.','Up late: get the ball to your best free-throw shooter.']],
+ speed:['cond','Speed & endurance',['Touch every line.','Run through the finish, do not coast.']],
+ agil:['cond','Footwork & agility',['Short, quick steps. Stay on the balls of your feet.']],
+ compete:['game','Compete & decide',['Play hard, play smart, play together.','Make the simple, right play.']]};
+const SKBYCAT=c=>Object.keys(SK).filter(k=>SK[k][0]===c);
+
+/* drill factory
+D(id, name, 'category skill skill' (or category, 'skills'), court 'f' full court only | 'b' either, min age, minutes, purpose, steps 'x|y', cues 'x|y', extra)
+ extra: eq (equipment), dg (diagram), q (video search), ct (container), x (team talk), sw (rounds pool), home (good to do alone) */
+const LIB=[];
+function D(id,n,c,k,env,a,m,p,h,cu,x){if(k==='b'||k==='f'){x=cu;cu=h;h=p;p=m;m=a;a=env;env=k;const w=c.split(' ');c=w[0];k=w.slice(1).join(' ')}LIB.push(Object.assign({id,n,c,k:k?k.split(' '):[],env,a,m,p,h:h?h.split('|'):[],cu:cu?cu.split('|'):[]},x||{}))}
+
+/* containers and talks */
+D('stations','Skill Stations','x','','b',7,24,'Small groups rotate through stations at different baskets so everyone gets reps.','','',{ct:'stations'});
+D('shootrd','Shooting Rounds','shoot','','b',7,15,'Short shooting drills back to back. Count makes at every round.','','',{ct:'rounds',sw:'shoot'});
+D('talk','Team Talk','x','','b',7,5,'','','',{x:1});
+D('water','Water Break','x','','b',7,2,'','','',{x:1});
+
+/* ----- warm-up ----- */
+D('dynwarm','Dynamic Warm-Up Lines','warm','dyn','b',7,8,'A fast, structured warm-up that also drills running form and defensive footwork.','Lines on the baseline, four or five across.|Down and back: high knees, butt kicks, carioca, lunges with a twist, A-skips, backpedal.|Defensive slides down, sprint back.|Two build-up sprints at 75% and 90%.','Stay tall, quick feet, big arm swing.|Light sweat before the first shot.',{dg:'lines',q:'basketball dynamic warm up lines'});
+D('landing','Jump & Land Prep','warm','land dyn','b',9,6,'Teach safe landing mechanics to help prevent knee and ankle injuries.','Squat jumps: 8 reps, stick every landing.|Lateral bounds: jump side to side, land on one foot, hold two seconds. 6 each side.|Broad jump and stick: 5 reps.|Single-leg hops in place: 10 each leg.','Knees over toes, never caving in.|Land soft and quiet.',{dg:'lines',q:'basketball ACL prevention warm up landing'});
+D('mobility','Mobility & Activation','warm','dyn','b',12,6,'Open up the ankles and hips and wake up the glutes before hard cutting.','Ankle rocks against the wall: 10 each.|World’s greatest stretch: 4 each side.|Glute bridges and monster walks with a mini band: 10 each.|Hip openers and closers walking: down and back.','Slow and controlled through the end range.',{eq:'Mini bands (optional)',dg:'lines',q:'basketball mobility activation warm up'});
+D('ballwarm','Ball Warm-Up Lines','warm','dyn pound','b',7,6,'A warm-up with a ball in every hand: footwork and handling at the same time.','Every player with a ball on the baseline.|Down: speed dribble right hand. Back: left hand.|Down: crossovers at every three steps. Back: between the legs.|Down: jump stop and pivot every free-throw line.','Eyes up the whole way.|Jump stop on two feet, then pivot.',{dg:'dlines',home:1});
+
+/* ----- ball handling ----- */
+D('statball','Stationary Ball-Handling Series','ball','pound weak moves','b',7,7,'Build control with both hands: 30 seconds per move.','Pound dribble right, then left: 30 seconds each.|Crossovers low and fast.|Between the legs, then behind the back.|Figure 8 around the legs, then dribble figure 8.|Finish with 20 seconds of the move you are worst at.','Pound it hard below the knee.|Eyes up: call out the number of fingers the coach holds up.',{dg:'stat',home:1,q:'stationary ball handling drills basketball'});
+D('twoball','Two-Ball Dribbling','ball','pound weak','b',9,8,'Two balls force the weak hand to work as hard as the strong one.','Two balls, one in each hand.|Together (both balls hit at the same time): 30 seconds.|Alternating: 30 seconds.|High-low, side to side, front to back.|Walk forward and back doing each one.','Same height on both balls.|Do not stop to fix a mistake: pick it up and keep going.',{eq:'Two balls per player',dg:'stat',home:1,q:'two ball dribbling drills'});
+D('zigzag','Full-Court Zig-Zag','ball','moves pace stance onball','f',9,8,'The dribbler changes direction at each sideline; add a defender to work both sides of the ball.','Dribbler starts in the corner. Zig-zag to the opposite baseline with a change of direction at each turn.|Round 1: no defense, crossover at each turn.|Round 2: between the legs. Round 3: behind the back.|Round 4: add a defender in a stance who turns the dribbler at each line.','Plant the outside foot and push off.|Defense: beat him to the spot, do not reach.',{dg:'zigzag',q:'full court zig zag dribble drill basketball'});
+D('cones','Cone Dribble Series','ball moves weak pace','b',9,8,'Attack cones like defenders: change of direction and change of pace.','Five cones in a line from half court to the free-throw line.|Crossover at each cone, finish with a layup.|Then between the legs, behind the back, in-and-out, spin.|Weak hand starts every other round.','Get low at the cone, explode past it.|Finish with a layup every time.',{eq:'5 cones per line',dg:'cones',home:1,q:'cone dribbling drills basketball'});
+D('tennis','Tennis Ball Toss & Dribble','ball pound','b',11,6,'Dribble while catching a tennis ball: builds eyes-up handling.','Partner pairs. One dribbles, one tosses a tennis ball.|Dribbler catches the tennis ball with the free hand and tosses it back.|30 seconds each hand, then switch partners.|Add crossovers between catches.','Eyes on the tennis ball: feel the basketball.',{eq:'Tennis balls',dg:'stat',home:1});
+D('speedlines','Speed Dribble Lines','ball pace','f',7,6,'Push the ball up the floor fast and under control.','Lines on the baseline with a ball each.|Speed dribble to the far free-throw line, slow down, then explode to the baseline.|Right hand down, left hand back.|Add a layup at the far end.','Push it out in front and run to it.|Fewest dribbles possible.',{dg:'dlines'});
+D('retreat','Retreat & Attack vs Pressure','ball bpress','b',11,8,'Handle a pressing defender without turning it over.','Pairs at half court. Defender pressures the dribbler.|Dribbler uses two retreat dribbles to create space, then attacks with a crossover.|Work from the wing to the top and back.|Go live for the last three rounds.','Back to the defender, eyes on the floor ahead.|Retreat, then explode.',{dg:'oneone',q:'retreat dribble drill basketball'});
+D('jab','Triple-Threat & Jab Series','ball tthreat','b',10,8,'Build the first move off the catch: jab, read, attack.','Players in lines at both wings. Coach passes.|Catch in triple threat. Jab and shoot, jab and drive, jab-crossover and drive.|Shot fake, one dribble pull-up.|Rebound, pass to the next player, switch lines.','Pivot foot stays down until the ball is gone.|Jab short and hard.',{dg:'oneone',q:'triple threat jab series drill'});
+D('fullone','1-on-1 Full Court','ball bpress onball','f',11,10,'Live dribbling against a defender for the full length of the floor.','Pairs on the baseline. Offense must beat the defender to the far end.|Defender works to turn the dribbler three times before half court.|Score or a stop ends the rep. Switch on the way back.','Offense: change pace, protect the ball.|Defense: beat him to the spot, do not reach.',{dg:'zigzag'});
+
+/* ----- passing ----- */
+D('partnerpass','Partner Passing','pass chest catchk','b',7,7,'Clean, crisp passes with every type of pass.','Partners 12 to 15 feet apart across the lane.|Chest pass, bounce pass, overhead pass, one-hand push pass right and left.|10 of each, then step back a step.|Finish with 30 seconds for the most passes.','Step to the target, thumbs down.|Show a target hand.',{dg:'partner',home:1,q:'partner passing drills basketball'});
+D('star','Star Passing','pass chest catchk','b',9,8,'Pass and follow your pass around a five-point star.','Five lines on a circle around the free-throw circle.|Pass across the star (skip the line next to you), then follow your pass to the end of that line.|Add a second ball when the group is ready.|Go 2 minutes without a drop.','Call the name of the player you are passing to.|Meet the pass.',{dg:'star',q:'star passing drill basketball'});
+D('twoballpass','Two-Ball Partner Passing','pass chest catchk','b',11,6,'Two balls at once: fast hands and quick release.','Partners 10 feet apart with two balls.|One throws chest passes, the other bounce passes at the same time.|30 seconds, then switch.|Then both throw chest passes to the right hand.','Catch and release in one motion.',{eq:'Two balls per pair',dg:'partner'});
+D('monkey','Monkey in the Middle','pass ppress','b',8,8,'Pass past a defender: pivot, fake and pass around him.','Groups of three: two passers 12 feet apart, one defender between.|Passer cannot dribble; must pivot and fake to pass by the defender.|Defender touches or steals: he switches with the passer.|No lob passes.','Fake a pass to make a pass.|Pivot to open a lane.',{dg:'monkey',q:'monkey in the middle passing drill basketball'});
+D('fourcorner','Four-Corner Passing','pass catchk lanes','f',10,8,'Passing on the move at game speed with good timing.','Four lines in the four corners of the court, balls at two lines.|Pass ahead to the next line, then sprint to the end of that line.|Change direction every minute.|Add a layup at each end for advanced groups.','Lead the runner: pass to where he is going.|Catch on the move, no traveling.',{dg:'fourcorner',q:'four corner passing drill basketball'});
+D('postfeed','Post Feed Drill','pass feed seal','b',11,8,'Wings learn to feed the post; posts learn to seal and catch.','Wing with the ball, post on the block with a defender playing behind or 3/4.|Wing reads the defender and feeds away from his hand.|Post seals, catches with two hands, chins the ball.|Rotate wing, post, defender.','Bounce pass if the defender is high; lob only if fronted with no help.',{dg:'post'});
+
+/* ----- shooting ----- */
+D('formshoot','Form Shooting','shoot form ft','b',7,7,'Groove the shot close to the rim before moving out.','Start 3 feet in front of the rim, one hand only: 10 makes.|Add the guide hand: 10 makes.|Step back to 6 feet: 10 makes from the left, middle and right.|Finish at the free-throw line: 5 makes.','Elbow under the ball, hold the follow-through.|Swish, no rim.',{dg:'form',home:1,q:'form shooting drill basketball'});
+D('spot','Spot-Up Shooting','shoot cs form three','b',8,8,'Game shots from five spots with a passer.','Groups of three at each basket: shooter, rebounder, passer.|Five spots: both corners, both wings, top.|Two shots from each spot, then rotate.|Count makes; record the best group.','Feet set before the catch.|Same shot every time.',{dg:'spots',home:1,q:'spot up shooting drill basketball'});
+D('catchshoot','Catch & Shoot with Passer','shoot cs','b',10,8,'Footwork into the shot: 1-2 step and hop.','Passer under the rim, shooter starts at the block.|Shooter cuts to the wing, catches and shoots.|Round 1: 1-2 step. Round 2: hop.|Ten shots then switch.','Hands ready before the catch.|Feet square to the rim on the catch.',{dg:'catchshoot',q:'catch and shoot footwork drill'});
+D('pullup','Pull-Up Jumpers','shoot pullup','b',12,8,'Shoot off the dribble from the wing and top.','Start at half court with a ball.|One-dribble pull-up, two-dribble pull-up, crossover pull-up.|Both directions from both wings and the top.|Ten makes each.','Hard last dribble, quick stop, straight up.',{dg:'catchshoot',home:1,q:'pull up jumper drill basketball'});
+D('curl','Shooting off Screens','shoot screens screen','b',13,8,'Read the defender off a down screen: curl, fade or straight cut.','Screener at the block, shooter on the other side of the lane, passer at the top.|Coach (or a defender) plays trail or under.|Read: curl to the elbow if he trails, fade to the corner if he goes under.|Ten shots, rotate.','Walk him in, sprint out.|Shoulder to hip with the screener.',{dg:'curl'});
+D('aroundworld','Around the World','shoot form cs','b',7,8,'A shooting game through seven spots.','Seven spots around the lane.|Make it to move on. Miss: stay or take a chance shot.|Two misses on a chance: back to the start.|First one around and back wins.','Same routine on every shot.',{dg:'spots',home:1});
+D('beatpro','Beat the Pro','shoot cs three','b',10,8,'Shoot against an imaginary pro: make it +1, miss it -2 for the player.','Shooter vs “the pro”.|Make: player gets 1 point. Miss: the pro gets 2.|First to 11 wins.|Pick the spot, or go around five spots.','Every shot counts. Shoot like it is a game.',{dg:'spots',home:1});
+D('partnershoot','Partner Shooting (1 minute)','shoot cs','b',8,8,'High-rep shooting with a partner rebounding.','Partners at a basket with one ball.|Shooter shoots for one minute, partner rebounds and passes.|Shooter moves to a new spot after every shot.|Switch. Three rounds. Count makes.','Shoot ready: hands up, knees bent.',{dg:'spots'});
+D('elbow','Elbow Shooting Footwork','shoot cs pullup','b',11,8,'Step-in jumpers from the elbows with inside-foot pivots.','Line at the wing, coach passes to the elbow.|Inside-foot pivot, square up, shoot.|Then rip through and one-dribble pull-up.|Ten makes, switch elbows.','Plant the inside foot first.',{dg:'catchshoot'});
+D('twomin','Two-Minute Team Shooting','shoot cs','b',10,8,'Team shooting race: one ball, shooter rebounds own shot.','Teams of 3 or 4 at each basket.|Shoot from a spot, rebound your own shot, pass to the next shooter.|Count team makes in two minutes, then change spots.|Losers run a sideline.','Sprint after your rebound.',{dg:'spots'});
+D('threept','3-Point Five-Spot','shoot three','b',13,8,'Range shooting from five spots behind the arc.','Shooter, rebounder, passer at each basket.|Five shots from each spot: corner, wing, top, wing, corner.|Record makes out of 25.|Rotate.','Legs, not arms. Same release.',{dg:'spots',home:1});
+D('ftpressure','Free Throws Under Pressure','shoot ft','b',7,6,'Free throws when tired and when it counts.','After a sprint, players go to a basket in pairs.|Shoot two. Team goal: 70% in the round.|Miss the goal: everybody runs one sideline.|Keep a running team total on the board.','Same routine every time.|Breathe.',{dg:'ft',q:'free throw pressure drill basketball'});
+D('ftlad','1-and-1 Free Throw Ladder','shoot ft','b',9,6,'Game-like 1-and-1 free throws with a short sprint between.','Partners at each basket.|Shoot the front end; if you make it, shoot the second.|Then sprint to half court and back while your partner shoots.|Five rounds each; record makes.','Hold the follow-through until the ball lands.',{dg:'ft',home:1});
+
+/* ----- finishing ----- */
+D('layuplines','Layup Lines','fin layup','b',7,8,'Layups from both sides with good footwork, game speed.','Shooting line at the right wing with balls; rebounding line at the left wing.|Shooter dribbles in for a right-hand layup; rebounder takes it and passes back.|Switch lines after each turn.|Switch sides after two minutes: left-hand layups.','Right side: left foot, right hand.|Top corner of the square.',{dg:'layup',q:'layup lines basketball drill'});
+D('mikan','Mikan Drill','fin layup hooks','b',8,6,'Finishing with both hands under the rim without bringing the ball down.','Start under the rim.|Right-hand layup, catch it out of the net, step and left-hand layup.|Keep the ball above your shoulders.|30 seconds; count makes. Then reverse Mikan.','Ball stays high.|Soft off the glass.',{dg:'mikan',home:1,q:'mikan drill'});
+D('powerlay','Power Layups','fin power contactf','b',9,6,'Jump stop and finish strong off two feet.','Line at the wing, dribble to the block.|Jump stop, chin the ball, power up off two feet.|Coach with a pad bumps lightly on the way up.|Both sides.','Two feet, two hands, finish high.',{eq:'Blocking pad (optional)',dg:'layup'});
+D('finmoves','Finishing Moves','fin moves2 layup','b',12,10,'Reverse, euro step, inside-hand and floater finishes.','Lines at both wings with a ball.|Round 1: reverse layups. Round 2: euro step.|Round 3: inside-hand finish. Round 4: floater from the lane.|Add a chair or coach as the shot blocker.','Read the shot blocker first.|Protect the ball on the way up.',{eq:'Chair or pad',dg:'layup',q:'basketball finishing moves drill euro step reverse'});
+D('contact','Finishing Through Contact','fin contactf power','b',13,8,'Expect contact on the way up and finish anyway.','Driver from the wing, coach with a pad at the rim.|Coach bumps the driver on the way up.|Finish with either hand; go for the and-one.|Both sides, 5 each.','Lead with the shoulder. Ball high and away.',{eq:'Blocking pads',dg:'layup'});
+D('fulllay','Full-Court Layups','fin layup pace','f',10,8,'Layups at game speed after a full-court sprint.','Two lines at the baseline corners with balls.|Speed dribble the length of the court, layup at the far end.|Rebound your own, come back on the other side with the other hand.|Team goal: 25 makes in 2 minutes.','Fewest dribbles possible.',{dg:'fulllay'});
+
+/* ----- post ----- */
+D('postmoves','Post Moves Series','post postfw hooks','b',11,10,'Every post player learns three go-to moves.','Post on the block, passer on the wing.|Catch, chin, look middle.|Drop step baseline, drop step middle, jump hook, up and under.|Five makes each move, both blocks.','Chin the ball.|Drop the foot on the side the defender is not on.',{dg:'post',q:'post moves drill basketball drop step'});
+D('hookdrill','Hook Shot Drill','post hooks','b',10,6,'Soft jump hooks with both hands.','Start in the middle of the lane.|Step left and right-hand jump hook, catch it, step right and left-hand hook.|Back and forth: 10 makes each hand.','Shoulders turned, off arm up.',{dg:'mikan',home:1});
+D('sealdrill','Seal & Score','post seal feed','b',12,10,'Post seals the defender, wing feeds, post scores 1-on-1.','Post vs a defender on the block, coach or guard on the wing.|Post seals, calls for the ball.|Live 1-on-1 on the catch.|Three possessions, then rotate.','Wide base, arm bar, big target.',{dg:'post'});
+
+/* ----- individual defense ----- */
+D('stance','Stance & Slide Lines','def stance','b',7,8,'Learn a strong defensive stance and slide without crossing the feet.','Lines across the baseline.|Coach points: slide left, slide right, drop step, sprint forward.|30 seconds on, 30 off.|Add “Shot!”: everybody jumps with a hand up.','Butt down, back flat.|Never click the heels.',{dg:'slides',home:1,q:'defensive slide drill basketball'});
+D('zigslide','Zig-Zag Defensive Slides','def stance agil','f',9,8,'Slide at angles the full length of the floor.','Cones in a zig-zag the length of the court.|Slide from cone to cone with a drop step at each one.|Down and back twice.|Add a dribbler (no steals) in round three.','Lead with the foot in the direction you go.|Stay low the whole way.',{eq:'Cones',dg:'slides'});
+D('closeouts','Closeout Drill','def closeout onball','b',10,8,'Close out under control, then guard the drive.','Defender under the rim passes to an offensive player on the wing.|Defender closes out: sprint, then chop-chop.|Offense catches and attacks. Play 1-on-1 for 2 dribbles.|Rotate offense to defense to line.','Hands high, weight back.|Do not fly by.',{dg:'closeout',q:'closeout drill basketball'});
+D('onewing','1-on-1 from the Wing','def onball tthreat','b',10,10,'Live 1-on-1 from the wing: contain the drive, contest the shot.','Offense at the wing, defender in a stance.|Coach passes in; play 1-on-1 with three dribbles max.|Defense forces baseline (or middle, coach’s call).|Make it, take it. Score or a stop ends the rep.','Arm’s length away, nose on the ball.',{dg:'oneone'});
+D('denywing','Deny the Wing','def deny','b',12,8,'Deny the pass to the wing and recover on the backdoor cut.','Coach at the top with the ball, offense on the wing, defender denying.|Offense V-cuts to get open; can cut backdoor.|Defender denies with a hand in the lane, opens to the ball on the backdoor.|30 seconds each.','Hand in the passing lane, see the ball.|Open up on the backdoor.',{dg:'deny'});
+D('helprec','Help & Recover 2-on-2','def help deny','b',12,10,'Help on the drive, then recover to your own man.','Two offense (top and wing), two defense.|Ball at the top drives; the wing defender helps, then recovers.|Kick out to the wing: recover with a closeout.|Live after three passes.','Stop the ball, then recover.|Talk: “Help! I’ve got help!”',{dg:'help'});
+D('charges','Taking a Charge','def charge','b',13,6,'Teach the safe way to take a charge.','Mats or a soft area under the basket.|Coach drives slowly; defender beats him to the spot, square.|Take it in the chest, sit and roll back, slap the floor.|Then at half speed. Never full speed in practice.','Feet set before contact.|Outside the restricted circle.',{eq:'Mat or crash pad',dg:'oneone'});
+D('mirror','Mirror Drill','def stance agil','b',7,5,'Quick feet: the defender mirrors the leader.','Partners face each other in stances.|The leader slides, steps and drops; the defender mirrors.|20 seconds, switch.|Five rounds.','Stay in your stance.',{dg:'slides',home:1});
+
+/* ----- rebounding ----- */
+D('boxout','Box-Out (1-on-1)','reb box','b',9,6,'Find your man, hit him, get the ball.','Pairs on the lane. Coach shoots.|Defender finds his man, makes contact, holds the box-out.|Rebound with two hands.|Switch roles each shot.','See, hit, get.',{dg:'boxout',q:'box out drill basketball'});
+D('circlebox','Circle Box-Out','reb box','b',10,8,'Keep the offense away from a ball on the floor for three seconds.','Ball in the middle of the circle. Four defenders face out, four offense outside.|On the whistle, the defense boxes out. Offense tries to touch the ball.|Hold for three seconds.|Switch.','Butt down, arms wide, stay on your man.',{dg:'circle',q:'circle box out drill'});
+D('tipdrill','Tip Drill','reb offreb','b',11,6,'Timing and second jumps at the rim.','Line on the side of the rim. First player tips the ball off the glass and goes to the end of the line.|Next player tips it again.|Count consecutive tips.|Switch sides; use the weak hand.','Jump, tip, land, go again.',{dg:'tip'});
+D('rebout','Rebound & Outlet','reb outlet lanes','f',10,8,'Rebound, pivot and get the outlet to the wing to start the break.','Rebounder under the rim, outlet player at the wing.|Coach shoots. Rebound, chin, pivot outside, outlet pass.|Outlet speed dribbles to the far end for a layup.|Rotate.','Pivot to the outside.|Outlet to the free-throw line extended.',{dg:'rebout'});
+D('warreb','3-on-3 Rebounding','reb box offreb','b',13,10,'Live rebounding battle: the defense needs a box-out and rebound to score.','3 offense, 3 defense around the lane.|Coach shoots. Defense rebound = 1 point; offense rebound = live putback.|Play to 5.','Every shot is a miss.',{dg:'boxout'});
+
+/* ----- transition ----- */
+D('weave','3-Man Weave','trans pass lanes','f',10,10,'Pass and go behind: passing on the move at full speed.','Three lines on the baseline; middle has the ball.|Pass to a wing and run behind the receiver.|Weave to the far end, layup, no dribbles.|Two lines run back on a 2-on-1.','Pass ahead; run behind the man you passed to.|No dribbles.',{dg:'weave',q:'3 man weave'});
+D('twoone','2-on-1 Fast Break','trans numbers','f',10,10,'Two offense attack one defender: score at the rim.','Two offense start at half court, defender at the free-throw line.|Stay wide, attack the rim. Pass if the defender commits.|The defender stays out of the way of a layup.|Rotate.','Make the defender commit.|Score at the rim, not a jumper.',{dg:'twoone',q:'2 on 1 fast break drill'});
+D('threetwo','3-on-2, 2-on-1','trans numbers getback','f',11,12,'Continuous advantage breaks.','Three offense vs two defenders (tandem).|After the score or stop, the two defenders go the other way 2-on-1 against the shooter.|New groups of three start each time.|Keep it continuous.','Middle attacks; wings stay wide.|Top defender stops the ball.',{dg:'threetwo',q:'3 on 2 2 on 1 drill'});
+D('eleven','11-Man Break','trans numbers getback','f',12,12,'Continuous 3-on-2 with outlets on both ends.','Two defenders at each end, outlet players at the wings at each end.|3-on-2. Whoever gets the ball (score or rebound) outlets and goes 3-on-2 the other way with the outlets.|Keep it going; count makes.','Run wide, rim runner sprints.',{dg:'threetwo',q:'11 man break drill'});
+D('fivelane','Five-Lane Transition','trans lanes','f',11,8,'Learn your lane in the break with no defense.','Five players: rebounder, outlet, two wings, rim runner.|Coach shoots; rebound, outlet and fill the lanes.|Wings sprint to the corners; rim runner sprints to the rim.|Score in five seconds.','Run wide: corners, not elbows.',{dg:'fivelane'});
+D('getback','Get Back! Transition Defense','trans getback','f',12,10,'Sprint back and stop the ball after a change of possession.','5-on-5. Offense shoots; coach calls “Change!” and rolls the ball out.|The old offense sprints back, stops the ball and matches up.|Play it out.','First back protects the rim; next stops the ball.',{dg:'fivelane'});
+
+/* ----- team offense ----- */
+D('fivezero','5-on-0 Shell Walk-Through','off spacing cut','b',9,10,'Learn spots, spacing and the first options with no defense.','Five players in your base spots.|Walk through the first three options, then run them at game speed.|Coach calls defensive looks: “Help!”, “Deny!”|Finish every rep with a shot.','Stay 15 to 18 feet apart.',{dg:'fivezero'});
+D('givego','Pass & Cut (Give and Go)','off cut pass','b',8,8,'The basic team play: pass, then cut hard to the basket.','Lines at the top and the wing.|Top passes to the wing, cuts to the rim, gets it back for a layup.|Add a V-cut by the wing before the pass.|Add a defender on the cutter.','Pass, then go.|Show a target hand.',{dg:'givego',q:'give and go drill basketball'});
+D('pnr','Pick-and-Roll 2-on-2','off pnr screen','b',13,10,'Ball screen reads for the handler and the screener.','Handler at the top, screener at the elbow, two defenders.|Handler uses the screen; reads: shoot, drive, hit the roll.|Screener rolls or pops on contact.|Live 2-on-2.','Wait for the screen.|Screener: roll on contact.',{dg:'pnr',q:'pick and roll drill basketball'});
+D('motion','4-Out 1-In Motion','off spacing cut screen','b',11,12,'Pass, cut, screen away: motion rules in a 4-out 1-in set.','Four on the perimeter, one in the post.|Rules: pass and cut, or pass and screen away. Fill the open spot.|Post follows the ball side to side.|5 passes before a shot, then live.','Every cut is hard.|Fill the open spot.',{dg:'fivezero',q:'4 out 1 in motion offense'});
+D('screenaway','Screening Away 3-on-3','off screen cut','b',12,10,'Screen away from the ball and read the defense.','3-on-3: top and two wings.|Pass to the wing, screen away for the other wing.|Cutter reads curl, fade or straight; screener slips or pops.|Live.','Screener: wide base, set still.',{dg:'curl'});
+D('drivekick','Drive & Kick (5-out)','off spacing cs','b',10,10,'Drive the gap, help comes, kick to the open shooter.','5 out spacing. Defense of 3 or 5.|The ball penetrates the gap; teammates drift to open spots.|Kick out, shoot or drive again.|Two passes after the drive before a shot.','Drift to where the ball handler can see you.',{dg:'fivezero'});
+D('zoneatt','Attacking the Zone','off zoneo spacing','b',12,12,'Beat a zone with gaps, skips and the high post.','5-on-5 against a 2-3 zone.|Sit in the gaps. Ball to the high post on every possession.|Skip passes to make the zone shift.|Short corner and the baseline cutter.','Attack the gap, make two defenders guard one.',{dg:'zone'});
+
+/* ----- team defense ----- */
+D('shell','Shell Drill (4-on-4)','tdef shellk deny help','b',11,12,'Team help-side positions, rotations and closeouts.','Four offense on the perimeter, four defense.|Offense passes; defense jumps to the ball on every pass.|Add: dribble penetration, skip passes, cutting.|Go live after five passes. Three stops to get off.','Ball, you, man.|Move on the flight of the pass.',{dg:'shell',q:'shell drill basketball defense'});
+D('bscreen','Defending Ball Screens','tdef bsdef','b',13,10,'Your team’s coverage on ball screens: hedge, drop or switch.','2-on-2 at the top, then 3-on-3 with a weak-side helper.|Screener’s defender calls it and shows (or drops).|Ball defender fights over the top.|Live after the reads are clean.','Call it early.|Over the top on shooters.',{dg:'pnr'});
+D('zoneslide','Zone Slides (2-3)','tdef zoned','b',11,10,'Every spot in the zone moves on every pass.','Five defenders in the zone, five offense around the arc.|Offense passes slowly; defense slides to each spot.|Speed up, add skip passes, then shots.|Box out every shot.','Move on the pass.|Hands up in the lanes.',{dg:'zone'});
+D('press','Full-Court Press','tdef pressd','f',12,12,'Trap and rotate in your press.','Show the alignment, walk the rotations.|Offense inbounds against a 2-2-1 (or your press).|Trap on the first dribble at the sideline.|Live after the walk-through.','Trap with knees and feet.|Run back when it is broken.',{dg:'press',q:'2-2-1 press drill'});
+D('stops','3 Stops in a Row','tdef shellk compete','b',11,12,'Defense has to get three stops in a row to get off the floor.','5-on-5 or 4-on-4 half court.|Defense needs three straight stops (with a rebound).|A score resets the count.|Offense scores: offense goes to defense.','Talk on every possession.',{dg:'shell'});
+
+/* ----- special situations ----- */
+D('blob','Baseline Out-of-Bounds','sit oob','b',9,8,'Run your baseline plays until everyone knows every spot.','Walk through each play from the box set.|Add defense at half speed, then full speed.|Run both sides of the floor.|Make three in a row to move on.','Slap the ball to start.',{dg:'oob'});
+D('slob','Sideline Out-of-Bounds','sit oob','b',11,8,'Get the ball in safely and get a shot late in a game.','Walk through each sideline play.|Run against defense with 5 seconds to inbound.|Late-game version: score in 4 seconds.','Meet the pass.',{dg:'oob'});
+D('pbreak','Press Break','sit pbreak pass','f',11,10,'Get the ball in and up the floor against a press.','Walk through the press break alignment.|Inbound fast, middle cutter, ball reversal.|5-on-5 against your press.|Score or at least get to half court in 8 seconds.','Pass out of the trap, never dribble into it.',{dg:'pbreak'});
+D('endgame','End-of-Game Situations','sit clock','f',12,10,'Practice the plays and decisions that win close games.','Coach sets the score, clock, timeouts and fouls.|Examples: down 2 with 8 seconds full court; up 3 with 20 seconds.|Play it out; talk about the decision after.','Know the score, the time, the timeouts.',{dg:'fivezero'});
+D('ftline','Free-Throw Lineups','sit ft box','b',10,5,'Everyone knows their lane spot on offense and defense free throws.','Walk through the lineups on both ends.|Shoot a free throw and box out on the miss.|Make the shooter shoot it tired.','See, hit, get on every miss.',{dg:'ft'});
+
+/* ----- conditioning ----- */
+D('lines','Lines (Suicides)','cond speed','f',10,6,'Classic full-court conditioning: free-throw line, half, far free-throw line, baseline.','Baseline to near free-throw line and back.|Half court and back.|Far free-throw line and back.|Far baseline and back.|Goal time by age: about 30 to 35 seconds.','Touch every line with your hand.',{dg:'lines'});
+D('seventeens','17s','cond speed agil','b',13,6,'Sideline to sideline 17 times in about one minute.','Line up on a sideline.|Sideline to sideline 17 times.|Goal: under 65 seconds; rest a minute; repeat twice.','Plant and turn: do not run wide.',{dg:'lines'});
+D('jumprope','Jump Rope','cond agil','b',8,6,'Quick feet and calf endurance.','30 seconds on, 15 off.|Two feet, alternating, right foot, left foot, side to side.|Finish with 30 seconds as fast as you can.','On the balls of your feet.',{eq:'Jump ropes',home:1});
+D('laysprint','Layup Sprints','cond speed fin','f',10,6,'Conditioning with a ball: make the layup on every trip.','Partners, one ball.|Full-court layups for one minute; count makes.|Switch.|Three rounds.','Finish while tired.',{dg:'fulllay'});
+D('ladderslide','Lane Slides','cond agil stance','b',9,5,'Defensive slide endurance across the lane.','Slide across the lane and touch the line with your hand.|30 seconds: count touches.|Rest 30. Four rounds.','Stay low the whole time.',{dg:'slides',home:1});
+
+/* ----- games ----- */
+D('knockout','Knockout','game shoot ft','b',7,8,'A fast shooting game from the free-throw line.','Two balls, everyone in a line at the free-throw line.|Make it before the player behind you makes his, or you are out.|Last player in wins.','Rebound fast; finish your shot.',{dg:'ft'});
+D('twentyone','21 (Cutthroat)','game compete reb fin','b',10,10,'Every player for himself: rebounding, finishing and toughness.','3 to 5 players at a basket.|Field goals = 2, free throws = 1 (up to three in a row).|Exactly 21 to win; over goes back to 13.','Play through contact.',{dg:'tip'});
+D('dribknock','Dribble Knockout','game pound bpress','b',7,6,'Protect your dribble and knock away the others.','Everyone dribbles inside the circle or the lane.|Keep your ball and knock away the others.|Out if you lose your dribble or step out.|Last one dribbling wins.','Eyes up, protect with your body.',{dg:'circle'});
+D('threes','3-on-3 Half Court','game compete spacing','b',9,15,'Small-sided games: more touches, more decisions.','Teams of three. Make it, take it; 1s and 2s.|Clear the ball past the arc on a change.|Games to 7.|Winners stay.','Pass, cut, screen.',{dg:'threes'});
+D('king','King of the Court','game compete onball','b',9,12,'1-on-1 or 2-on-2 at each basket; winners move up a court.','Games to 3 at every basket.|Winners move up a basket; losers move down.|The top basket is the “king” court.','Compete on every play.',{dg:'oneone'});
+D('scrimmage','Controlled Scrimmage','game compete','f',9,20,'Play 5-on-5 with a focus for the day.','Five-minute segments.|Coach stops play to teach.|Bonus points for the day’s focus (deflections, box-outs, extra passes).','Play hard, smart, together.',{dg:'scrimmage'});
+D('advscrim','Advantage Scrimmage','game compete getback','f',12,15,'5-on-4 down and back: one defender starts late.','Five offense vs four defenders; the fifth starts at half court and sprints in.|Offense shoots, then plays the other way.|Rotate the late defender.','Find the open man; make the extra pass.',{dg:'scrimmage'});
+
+const DMAP=Object.fromEntries(LIB.map(d=>[d.id,d]));
+
+/* season phases */
+const PHASES=[
+ ['tryout','Preseason / tryouts','See as many players do as many things as possible: handling, shooting, finishing, defense and competing.'],
+ ['early','Early season','Fundamentals first: lots of reps of the skills everything else is built on.'],
+ ['mid','Mid-season','Game prep: team offense and defense, situations and scrimmaging, while keeping skills sharp.'],
+ ['late','Late season / playoffs','Shorter and sharper: scout the next team, situations, free throws. Keep legs fresh.'],
+ ['off','Off-season / summer','Player development: skill stations, shooting volume and conditioning.'],
+ ['shoot','Game-day shootaround','Light and quick: get loose, see the ball go in, walk through the game plan.']];
+const AGES=[[8,'8U'],[10,'10U'],[12,'12U'],[14,'14U'],[17,'High school']];
+/* commonly used equipment for each level */
+const AGEINFO=a=>a<=8?{b:'Size 5 ball (27.5")',h:'8–9 ft basket'}:a<=10?{b:'Size 5 ball (27.5")',h:'9–10 ft basket'}:a<=12?{b:'Size 6 ball (28.5")',h:'10 ft basket'}:{b:'Size 7 (29.5") boys · size 6 (28.5") girls',h:'10 ft basket'};
+
+/* station rotations: [label, category] */
+const STATION_SETS={
+ skill:[['Ball handling','ball'],['Shooting','shoot'],['Finishing','fin'],['Defense','def']],
+ pos:[['Guards: handling','ball'],['Wings: shooting','shoot'],['Posts','post'],['Rebounding','reb']]};
+
+const QUOTES=[
+ ['Be quick, but don’t hurry.','John Wooden'],
+ ['Failing to prepare is preparing to fail.','John Wooden'],
+ ['Talent wins games, but teamwork and intelligence win championships.','Michael Jordan'],
+ ['Some people want it to happen, some wish it would happen, others make it happen.','Michael Jordan'],
+ ['I’ve failed over and over and over again in my life. And that is why I succeed.','Michael Jordan'],
+ ['The strength of the team is each individual member. The strength of each member is the team.','Phil Jackson'],
+ ['Good, better, best. Never let it rest, until your good is better and your better is best.','Tim Duncan'],
+ ['Excellence is the gradual result of always striving to do better.','Pat Riley'],
+ ['Hard work beats talent when talent doesn’t work hard.','Tim Notke'],
+ ['Ask not what your teammates can do for you. Ask what you can do for your teammates.','Magic Johnson'],
+ ['Don’t let winning make you soft. Don’t let losing make you quit.','Larry Bird'],
+ ['You miss 100% of the shots you don’t take.','Wayne Gretzky'],
+ ['Practice does not make perfect. Only perfect practice makes perfect.','Vince Lombardi'],
+ ['Play hard. Play smart. Play together.','Team standard']];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=(s,o)=>pd(s).toLocaleDateString('en-US',o||{weekday:'long',month:'short',day:'numeric'});
+const TODAY=iso(new Date());
+const hash01=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%1000)/1000};
+const ageLabel=a=>(AGES.find(x=>x[0]===+a)||AGES[2])[1];
+const envLabel=e=>e==='h'?'Half court':'Full court';
+const phaseOf=k=>PHASES.find(p=>p[0]===k)||PHASES[1];
+const clock=(start,off)=>{if(!start)return Math.floor(off/60)+':'+String(off%60).padStart(2,'0');const a=start.split(':').map(Number),t=a[0]*60+a[1]+off,h=Math.floor(t/60)%24;return ((h+11)%12+1)+':'+String(t%60).padStart(2,'0')};
+
+/* ---------- state ---------- */
+const LS='hoops-practice-planner.v1';
+const DEF={set:{team:'',age:12,env:'f',phase:'early',minutes:90,start:'',stations:'skill',roster:[]},plans:{},fb:{},ed:{},cues:{}};
+let S=clone(DEF);
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(clone(DEF),j);S.set=Object.assign(clone(DEF.set),j.set||{})}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const ui={tab:'today',date:TODAY,cat:'',skill:'',dq:'',bopen:null,ci:null,rebuild:false,allAges:false,sedit:-1,hcat:'shoot',hskill:'form',hv:'skill'};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3200)}
+
+const byId=id=>DMAP[id];
+const fb=id=>S.fb[id]||{};
+const setFb=(id,p)=>{S.fb[id]=Object.assign({},S.fb[id],p);save()};
+const link=d=>fb(d.id).link||'https://www.youtube.com/results?search_query='+encodeURIComponent(d.q||('basketball '+d.n+' drill'));
+const fitsEnv=(d,env)=>d.env==='b'||env==='f';
+const fitsAge=(d,age)=>(d.a||0)<=+age;
+const pool=()=>LIB.filter(d=>!d.ct&&!d.x);
+
+/* ---------- plan engine ---------- */
+function recentIds(date){return Object.keys(S.plans).filter(d=>d<date).sort().slice(-2).flatMap(d=>S.plans[d].blocks.flatMap(b=>[b.id].concat((b.sub||[]).map(s=>s.id))))}
+function scorer(a,date){const rec=recentIds(date),F=a.focus||[];
+  return (d,pref)=>{let s=0;const k=d.k||[];
+    F.forEach(f=>{if(k.includes(f))s+=3});(pref||[]).forEach(f=>{if(k.includes(f)||d.id===f)s+=1.5});
+    const r=fb(d.id);if(r.fav)s+=2;if(r.rating==='great')s+=3;if(r.rating==='meh')s-=3;
+    if(rec.includes(d.id))s-=1.5;
+    return s+hash01(date+d.id)*1.2}}
+function candidates(a,f){return pool().filter(d=>fitsEnv(d,a.env)&&fitsAge(d,a.age)&&fb(d.id).rating!=='ban'&&f(d))}
+function pickOne(a,date,used,f,pref){const sc=scorer(a,date);const c=candidates(a,d=>!used.has(d.id)&&f(d)).sort((x,y)=>sc(y,pref)-sc(x,pref));const d=c[0];if(d)used.add(d.id);return d}
+function pickRounds(a,date,used,n){const sc=scorer(a,date);return candidates(a,d=>d.c==='shoot'&&!used.has(d.id)&&!(d.k||[]).includes('ft')).sort((x,y)=>sc(y)-sc(x)).slice(0,n).map(d=>{used.add(d.id);return{id:d.id}})}
+function stationSubs(a,date,used,set){const sc=scorer(a,date);return (STATION_SETS[set]||STATION_SETS.skill).map(s=>{const d=candidates(a,x=>x.c===s[1]&&!used.has(x.id)&&x.m<=10).sort((x,y)=>sc(y)-sc(x))[0];if(d)used.add(d.id);return{lab:s[0],cat:s[1],id:d?d.id:''}})}
+const TEMPL={
+ tryout:[['id','dynwarm',10],['cat','ball',10],['cat','fin',8,['layuplines']],['rounds','',15,3],['cat','def',10,['closeouts']],['cat','trans',10],['cat','cond',6],['cat','game',15,['threes']]],
+ early:[['id','dynwarm',8],['cat','ball',10],['id','formshoot',7],['cat','fin',8],['st','',24],['cat','def',10],['cat','trans',10],['cat','off',10],['ft','',5]],
+ mid:[['id','dynwarm',8],['cat','fin',6],['rounds','',12,3],['cat','tdef',15,['shell']],['cat','off',15],['cat','trans',10],['cat','sit',10],['cat','game',15,['scrimmage']],['ft','',5]],
+ late:[['id','dynwarm',8],['rounds','',10,2],['cat','tdef',12],['cat','off',12],['cat','sit',12,['endgame']],['cat','game',12,['scrimmage']],['ft','',5]],
+ off:[['id','landing',8],['cat','ball',12],['st','',28],['rounds','',15,3],['cat','fin',8],['cat','cond',8],['cat','game',15,['threes','king']]],
+ shoot:[['id','dynwarm',6],['id','formshoot',6],['id','layuplines',6],['rounds','',12,3],['cat','off',10],['cat','sit',8,['blob','slob']],['ft','',6]]};
+function buildPlan(date,a){
+  const used=new Set(),blocks=[],T=TEMPL[a.phase]||TEMPL.early;
+  const add=(d,m,o)=>{if(!d)return;used.add(d.id);blocks.push(Object.assign({id:d.id,min:m},o||{}))};
+  T.forEach(t=>{const [kind,id,m,x]=t;
+    if(kind==='id'){const d=byId(id);add(d&&fitsEnv(d,a.env)&&fitsAge(d,a.age)&&fb(id).rating!=='ban'?d:pickOne(a,date,used,z=>z.c===d.c),m)}
+    else if(kind==='cat'){add(pickOne(a,date,used,d=>d.c===id&&d.m<=m+8,x),m)}
+    else if(kind==='rounds'){const n=+a.age<=10?Math.min(x,2):x;blocks.push({id:'shootrd',min:m,sub:pickRounds(a,date,used,n),note:'Count makes every round. Winners pick the next spot.'})}
+    else if(kind==='st'){const set=a.stations||'skill';blocks.push({id:'stations',min:m,sub:stationSubs(a,date,used,set)})}
+    else if(kind==='ft'){add(pickOne(a,date,used,d=>(d.k||[]).includes('ft')&&d.c!=='game'),m)}
+  });
+  /* focus areas not in the plan get their own block */
+  const have=new Set(blocks.flatMap(b=>[byId(b.id).c].concat((b.sub||[]).map(s=>(byId(s.id)||{}).c))));
+  const extra=[...new Set((a.focus||[]).map(f=>SK[f][0]))].filter(c=>!have.has(c)).slice(0,2);
+  extra.forEach(c=>{const d=pickOne(a,date,used,x=>x.c===c);if(!d)return;blocks.splice(Math.max(1,blocks.length-1),0,{id:d.id,min:10,why:'Today’s focus'})});
+  fitClock(blocks,Math.max(20,+a.minutes||90));
+  return {date,env:a.env,age:+a.age,phase:a.phase,minutes:+a.minutes,start:a.start||'',focus:a.focus||[],note:a.note||'',blocks,present:[],created:Date.now()};
+}
+function fitClock(blocks,M){
+  let tot=blocks.reduce((s,b)=>s+b.min,0);if(!tot||tot===M)return;
+  if(Math.abs(M-tot)>tot*.15){const k=M/tot;blocks.forEach(b=>{const x=b.min*k;b.min=x>=10?Math.round(x/5)*5:Math.max(3,Math.round(x))});tot=blocks.reduce((s,b)=>s+b.min,0)}
+  let diff=M-tot,g=0;
+  while(diff!==0&&g++<300){const step=Math.abs(diff)>=2?2*Math.sign(diff):diff;
+    const c=blocks.filter(b=>b.min+step>=4).sort((x,y)=>y.min-x.min);
+    const t=step<0?c[0]:c[g%Math.max(1,Math.min(4,c.length))];if(!t)break;t.min+=step;diff-=step}
+}
+function swapBlock(plan,i){
+  const b=plan.blocks[i],d=byId(b.id);if(!d||d.ct||d.x)return false;const inP=plan.blocks.map(x=>x.id),skip=(b.skip||[]).concat([b.id]);
+  const a={env:plan.env,age:plan.age,focus:plan.focus},sc=scorer(a,plan.date+skip.length);
+  let cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id)&&!skip.includes(x.id));
+  if(!cs.length){b.skip=[];cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id))}
+  if(!cs.length)return false;
+  cs.sort((x,y)=>(sc(y,d.k)-sc(x,d.k)));b.id=cs[0].id;b.skip=skip;delete b.ed;delete b.label;return true;
+}
+
+/* ---------- court diagrams ----------
+ half court: 200 x 190, basket at top (rim 100,23), half-court line at the bottom.
+ full court: 380 x 204, baskets at the left (23,102) and right (357,102). */
+const INK='#15203a',RED='#c62828',ORG='#e2571b';
+function courtLines(full){
+  const L=`fill="none" stroke="#8b5a2b" stroke-width="1.4"`;
+  if(!full)return `<rect x="1" y="1" width="198" height="188" fill="#f2deb5" stroke="#8b5a2b" stroke-width="2"/>
+   <rect x="68" y="1" width="64" height="77" fill="#e9c995" ${L.replace('fill="none" ','')}/>
+   <circle cx="100" cy="78" r="24" ${L}/><path d="M16 1V49A88 88 0 0 0 184 49V1" ${L}/>
+   <path d="M76 189A24 24 0 0 1 124 189" ${L}/><line x1="88" y1="16" x2="112" y2="16" stroke="${INK}" stroke-width="2"/><circle cx="100" cy="22" r="4.5" fill="none" stroke="${ORG}" stroke-width="1.8"/>`;
+  return `<rect x="1" y="1" width="378" height="202" fill="#f2deb5" stroke="#8b5a2b" stroke-width="2"/>
+   <rect x="1" y="70" width="77" height="64" fill="#e9c995" ${L.replace('fill="none" ','')}/><rect x="302" y="70" width="77" height="64" fill="#e9c995" ${L.replace('fill="none" ','')}/>
+   <circle cx="78" cy="102" r="24" ${L}/><circle cx="302" cy="102" r="24" ${L}/>
+   <path d="M1 18H49A88 88 0 0 1 49 186H1" ${L}/><path d="M379 18H331A88 88 0 0 0 331 186H379" ${L}/>
+   <line x1="190" y1="1" x2="190" y2="203" stroke="#8b5a2b" stroke-width="1.4"/><circle cx="190" cy="102" r="24" ${L}/>
+   <line x1="16" y1="90" x2="16" y2="114" stroke="${INK}" stroke-width="2"/><line x1="364" y1="90" x2="364" y2="114" stroke="${INK}" stroke-width="2"/>
+   <circle cx="22" cy="102" r="4.5" fill="none" stroke="${ORG}" stroke-width="1.8"/><circle cx="358" cy="102" r="4.5" fill="none" stroke="${ORG}" stroke-width="1.8"/>`;
+}
+function zig(x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux,n=Math.max(2,Math.floor((len-8)/5));let p=`M${x1} ${y1}`;
+  for(let i=1;i<=n;i++){const t=i*5,s=i%2?3:-3;p+=` L${(x1+ux*t+nx*s).toFixed(1)} ${(y1+uy*t+ny*s).toFixed(1)}`}return p+` L${x2} ${y2}`}
+function el(e){const [t,...v]=e;
+  if(t==='o')return `<circle cx="${v[0]}" cy="${v[1]}" r="7.5" fill="#fff" stroke="${INK}" stroke-width="1.6"/><text x="${v[0]}" y="${v[1]+3.2}" text-anchor="middle" font-size="9" font-weight="700" fill="${INK}">${esc(v[2]||'')}</text>`;
+  if(t==='x')return `<text x="${v[0]}" y="${v[1]+4}" text-anchor="middle" font-size="13" font-weight="700" fill="${RED}">X</text>${v[2]?`<text x="${v[0]+6}" y="${v[1]+8}" font-size="7" font-weight="700" fill="${RED}">${esc(v[2])}</text>`:''}`;
+  if(t==='c')return `<rect x="${v[0]-7}" y="${v[1]-7}" width="14" height="14" rx="2" fill="${INK}"/><text x="${v[0]}" y="${v[1]+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">C</text>`;
+  if(t==='k')return `<path d="M${v[0]} ${v[1]-5}L${v[0]+4.5} ${v[1]+4}H${v[0]-4.5}Z" fill="${ORG}" stroke="#7a2d0a" stroke-width=".8"/>`;
+  if(t==='b')return `<circle cx="${v[0]}" cy="${v[1]}" r="3.6" fill="${ORG}" stroke="${INK}" stroke-width=".8"/>`;
+  if(t==='t')return `<text x="${v[0]}" y="${v[1]}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${INK}">${esc(v[2])}</text>`;
+  const [x1,y1,x2,y2,cx,cy]=v,mk=` marker-end="url(#ah)"`;
+  const d=t==='d'?zig(x1,y1,x2,y2):cx!=null?`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`:`M${x1} ${y1}L${x2} ${y2}`;
+  const st=t==='p'?'stroke-dasharray="4 3"':t==='s'?'stroke-dasharray="1.5 2.5"':'';
+  return `<path d="${d}" fill="none" stroke="${t==='s'?ORG:INK}" stroke-width="1.4" ${st}${mk}/>`}
+const LINE4=[40,80,124,164];
+const DG={
+ lines:{f:1,e:[...LINE4.flatMap(y=>[['o',12,y,''],['m',22,y,360,y]]),['t',190,195,'Down and back']]},
+ dlines:{f:1,e:[...LINE4.flatMap(y=>[['o',12,y,''],['b',18,y+6],['d',22,y,355,y]])]},
+ zigzag:{f:1,e:[['o',12,20,'1'],['b',18,26],['d',20,24,90,180],['d',92,180,170,24],['d',172,24,250,180],['d',252,180,330,30],['x',40,62,'1'],['k',90,186],['k',170,16],['k',250,186]]},
+ slides:{f:1,e:[['x',14,24,''],['m',22,28,88,176],['m',92,178,166,28],['m',170,26,246,176],['m',250,178,326,28],['k',90,186],['k',168,16],['k',248,186],['k',328,16],['t',190,112,'Slide, drop step, slide']]},
+ stat:{f:0,e:[['o',50,110,''],['o',100,110,''],['o',150,110,''],['o',75,150,''],['o',125,150,''],['b',57,117],['b',107,117],['b',157,117],['b',82,157],['b',132,157],['c',100,60],['t',100,178,'Spread out, eyes on the coach']]},
+ cones:{f:0,e:[['o',100,182,''],['b',106,188],['k',100,160],['k',85,138],['k',115,116],['k',85,94],['d',100,176,100,164],['d',100,160,85,140],['d',86,138,114,118],['d',114,116,86,96],['d',86,94,98,30]]},
+ partner:{f:0,e:[...[50,90,130].flatMap(y=>[['o',45,y,''],['o',155,y,''],['p',54,y,146,y]])]},
+ star:{f:0,e:[['o',100,40,'1'],['o',150,70,'2'],['o',132,130,'3'],['o',68,130,'4'],['o',50,70,'5'],['p',100,48,128,124],['p',126,128,56,74],['p',56,68,144,68],['p',144,72,72,124],['p',74,128,100,48]]},
+ monkey:{f:0,e:[['o',55,100,''],['o',145,100,''],['x',100,100,''],['b',61,106],['p',62,96,138,96,100,70]]},
+ fourcorner:{f:1,e:[['o',30,20,''],['o',350,20,''],['o',350,184,''],['o',30,184,''],['p',40,20,180,60],['m',30,30,170,70],['p',340,24,200,60],['t',190,195,'Pass ahead, follow your pass']]},
+ post:{f:0,e:[['o',60,44,'5'],['x',72,50,'5'],['o',35,92,'2'],['b',41,98],['p',40,84,58,52],['m',60,36,88,24,74,22]]},
+ form:{f:0,e:[['o',100,46,''],['s',100,40,100,28],['o',75,52,''],['o',125,52,''],['s',80,46,96,26],['s',120,46,104,26],['t',100,110,'Start close, then step back']]},
+ spots:{f:0,e:[['k',12,30],['k',188,30],['k',40,98],['k',160,98],['k',100,124],['o',40,98,'S'],['s',44,90,96,28],['o',100,36,'R'],['p',100,44,154,96],['m',46,104,94,124]]},
+ catchshoot:{f:0,e:[['o',100,34,'P'],['o',60,60,'S'],['m',58,66,40,94,38,72],['p',98,42,44,92],['s',46,88,96,28]]},
+ curl:{f:0,e:[['o',60,48,'5'],['o',140,48,'3'],['o',100,135,'1'],['b',106,141],['m',134,52,70,60],['m',62,58,90,86,62,90],['p',100,128,94,90],['t',100,170,'Curl or fade off the screen']]},
+ layup:{f:0,e:[['o',170,110,''],['o',178,122,''],['o',186,134,''],['b',176,116],['d',164,104,110,30],['o',30,110,''],['o',22,122,''],['m',36,104,92,32],['p',96,40,160,108]]},
+ mikan:{f:0,e:[['o',86,30,''],['m',86,36,114,36,100,54],['m',114,30,86,30,100,10]]},
+ fulllay:{f:1,e:[['o',12,30,''],['b',18,36],['d',20,32,350,96],['o',12,174,''],['m',350,112,20,172,200,190]]},
+ oneone:{f:0,e:[['o',35,92,''],['b',41,98],['x',48,84,''],['d',38,84,82,30],['t',100,150,'Live 1-on-1']]},
+ closeout:{f:0,e:[['x',100,32,''],['o',35,92,''],['m',98,40,48,84],['p',100,38,42,86,90,80]]},
+ deny:{f:0,e:[['c',100,135],['o',35,92,'2'],['x',46,96,'2'],['m',35,86,30,30,22,62],['p',96,130,40,98]]},
+ help:{f:0,e:[['o',100,128,'1'],['b',106,134],['x',100,116,'1'],['o',35,92,'2'],['x',56,92,'2'],['d',96,122,80,40],['m',58,86,76,58]]},
+ boxout:{f:0,e:[['x',70,52,''],['o',60,64,''],['x',130,52,''],['o',140,64,''],['x',100,70,''],['o',100,86,''],['c',100,140],['s',100,132,100,30]]},
+ circle:{f:0,e:[['b',100,78],...[0,90,180,270].flatMap(a=>{const r=a*Math.PI/180;return [['x',100+16*Math.cos(r),78+16*Math.sin(r),''],['o',100+34*Math.cos(r),78+34*Math.sin(r),'']]})]},
+ tip:{f:0,e:[['o',120,34,'1'],['o',132,48,'2'],['o',144,62,'3'],['m',116,28,100,24],['m',106,40,150,72,100,70]]},
+ rebout:{f:1,e:[['o',30,102,'R'],['o',90,22,'O'],['p',36,96,84,28],['d',98,22,340,92],['s',60,160,26,106]]},
+ weave:{f:1,e:[['o',12,50,'2'],['o',12,102,'1'],['o',12,154,'3'],['p',20,102,90,52],['m',20,104,150,150,80,140],['p',96,56,170,148],['m',20,52,240,56,140,30],['p',176,144,250,58],['m',22,156,320,110,240,170]]},
+ twoone:{f:1,e:[['o',200,60,'1'],['o',200,144,'2'],['b',206,66],['x',302,102,''],['d',208,62,300,72],['m',208,144,330,124],['p',306,74,328,118]]},
+ threetwo:{f:1,e:[['o',200,102,'1'],['b',206,108],['o',200,30,'2'],['o',200,174,'3'],['x',290,102,''],['x',336,112,''],['d',208,102,282,102],['m',210,30,330,62],['m',210,174,330,150]]},
+ fivelane:{f:1,e:[['o',30,102,'5'],['o',80,22,'1'],['o',80,182,'4'],['o',90,60,'2'],['o',90,144,'3'],['p',36,96,74,28],['m',98,60,345,24],['m',98,144,345,180],['m',38,108,330,108,190,124],['d',88,22,290,84]]},
+ fivezero:{f:0,e:[['o',100,130,'1'],['o',35,96,'2'],['o',165,96,'3'],['o',12,36,'4'],['o',62,44,'5'],['b',106,136],['p',94,124,42,102],['m',100,122,186,30,150,60]]},
+ givego:{f:0,e:[['o',100,130,'1'],['o',35,96,'2'],['b',106,136],['p',94,124,42,102],['m',100,122,92,32],['p',42,90,88,36]]},
+ pnr:{f:0,e:[['o',100,132,'1'],['b',106,138],['x',100,120,'1'],['o',118,122,'5'],['x',124,108,'5'],['m',130,84,120,114],['d',106,130,160,96],['m',116,116,108,36,140,80]]},
+ shell:{f:0,e:[['o',70,128,'1'],['b',76,134],['o',130,128,'2'],['o',30,88,'3'],['o',170,88,'4'],['x',73,116,'1'],['x',118,106,'2'],['x',42,80,'3'],['x',128,54,'4'],['p',64,124,36,96]]},
+ zone:{f:0,e:[['x',78,96,''],['x',122,96,''],['x',42,46,''],['x',100,40,''],['x',158,46,''],['o',100,132,''],['o',40,104,''],['o',160,104,''],['o',12,36,''],['o',188,36,'']]},
+ press:{f:1,e:[['o',372,130,'1'],['b',366,136],['o',330,60,'2'],['o',330,150,'3'],['o',230,60,'4'],['o',150,102,'5'],['x',320,80,''],['x',320,130,''],['x',250,60,''],['x',250,150,''],['x',170,102,''],['t',290,196,'2-2-1 press']]},
+ pbreak:{f:1,e:[['o',372,130,'4'],['b',366,136],['o',336,60,'1'],['o',336,150,'2'],['o',230,102,'3'],['o',150,102,'5'],['p',366,126,340,66],['m',230,110,300,110],['p',332,64,296,104],['m',150,108,40,108]]},
+ oob:{f:0,e:[['o',140,4,'1'],['b',146,9],['o',66,40,'2'],['o',134,40,'3'],['o',68,80,'4'],['o',132,80,'5'],['m',132,76,138,46],['m',70,84,104,30,100,60],['p',140,12,100,30]]},
+ ft:{f:0,e:[['o',100,80,'S'],['x',62,30,''],['x',138,30,''],['o',62,46,''],['o',138,46,''],['x',62,62,''],['x',138,62,''],['s',100,74,100,28]]},
+ threes:{f:0,e:[['o',100,130,''],['o',40,96,''],['o',160,96,''],['x',100,118,''],['x',50,90,''],['x',150,90,''],['b',106,136]]},
+ scrimmage:{f:1,e:[['o',250,102,'1'],['o',290,40,'2'],['o',290,164,'3'],['o',340,62,'4'],['o',340,142,'5'],['x',266,102,''],['x',300,52,''],['x',300,152,''],['x',350,72,''],['x',350,132,''],['b',256,108]]}};
+const CATDG={warm:'lines',ball:'stat',pass:'partner',shoot:'spots',fin:'layup',post:'post',def:'slides',reb:'boxout',trans:'fivelane',off:'fivezero',tdef:'shell',sit:'oob',cond:'lines',game:'scrimmage'};
+function dgSVG(key){const g=DG[key];if(!g)return'';const w=g.f?380:200,h=g.f?204:190;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Court diagram" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker></defs>${courtLines(g.f)}${g.e.map(el).join('')}</svg>`}
+const drillVisual=d=>d.x||d.ct?'':dgSVG(d.dg||CATDG[d.c]);
+const KEY=`<p class="small muted" style="margin:4px 0 0">○ offense · <b style="color:${RED}">X</b> defense · ▢ coach · ─ cut · ‐ ‐ pass · ∿ dribble · ··· shot</p>`;
+
+/* ---------- edits and text ---------- */
+const myEd=id=>S.ed[id]||{};
+function edDrill(b){const d=byId(b.id);if(!d)return null;return Object.assign({},d,myEd(d.id),b.ed||{})}
+const isEdited=b=>!!(b.label||(b.ed&&Object.keys(b.ed).length));
+function blockTitle(b){const d=byId(b.id);return b.label||(b.ed&&b.ed.n)||(d?(myEd(d.id).n||d.n):'')}
+const noteLines=n=>String(n||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function subLines(b){const d=byId(b.id);if(!d||!d.ct)return[];
+  if(d.ct==='rounds')return (b.sub||[]).map((s,i)=>{const x=byId(s.id);return x?{t:'Round '+(i+1)+': '+x.n,c:x.cu[0]||''}:null}).filter(Boolean);
+  const per=(b.sub||[]).length?Math.round(b.min/(b.sub||[]).length):0;
+  return (b.sub||[]).map(s=>{const x=byId(s.id);return x?{t:s.lab+': '+x.n+(per?' ('+per+' min)':''),c:x.p}:null}).filter(Boolean)}
+function sheetTag(p){const f=(p.focus||[]).map(k=>SK[k]&&SK[k][1]).filter(Boolean).slice(0,2);return f.length?'Focus: '+f.join(' & '):phaseOf(p.phase)[1]}
+const qIndex=p=>Number.isInteger(p.q)?p.q%QUOTES.length:Math.floor(hash01(p.date)*QUOTES.length);
+const totalMin=p=>p.blocks.reduce((s,b)=>s+(+b.min||0),0);
+
+/* ---------- practice sheet ---------- */
+function sheetEditor(b,i,n,t){const d=byId(b.id),e=edDrill(b);
+  return `<article class="sd sd-editing noprint"><h3><span class="sd-n">${n}.</span> Editing <small>(${t}${b.min} min)</small></h3><div class="bedit">
+   ${d.x?`<label class="f small">Name<input type="text" data-blabel="${i}" value="${esc(b.label||d.n)}"></label>`:`<label class="f small">Drill name<input type="text" data-bed="${i}:n" value="${esc(e.n)}"></label>`}
+   <label class="f small">Minutes<input type="number" class="bnum" min="1" max="240" data-bmin="${i}" value="${b.min}"></label>
+   ${d.x||d.ct?'':`<label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
+   <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>`}
+   ${d.ct?'<p class="small muted">Change the rounds or stations on the Day plan tab.</p>':''}
+   <label class="f small">Notes for this drill (one per line)<textarea data-bnote="${i}" rows="2">${esc(b.note||'')}</textarea></label>
+   <div class="acts"><button class="pri sm" data-act="sedit" data-v="-1">Done</button></div></div></article>`}
+function sheetHTML(plan,editable){
+  const tot=totalMin(plan),Q=QUOTES[qIndex(plan)],names=(plan.present||[]).filter(n=>S.set.roster.includes(n)),AI=AGEINFO(plan.age);
+  let off=0,n=0;
+  const cards=plan.blocks.map((b,bi)=>{const d=edDrill(b);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=+b.min;const sub=subLines(b),nl=noteLines(b.note);
+    if(editable&&ui.sedit===bi)return sheetEditor(b,bi,n,t);
+    return `<article class="sd${editable?' sd-ed':''}${d.x?' sd-x':''}"${editable?` data-act="sedit" data-v="${bi}" tabindex="0" title="Click to edit this drill"`:''}>${editable?'<span class="sd-pen noprint">✎ Edit</span>':''}<h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
+     ${d.x?'':sub.length?`<ul class="sd-sub">${sub.map(x=>`<li><b>${esc(x.t)}</b>${x.c?` <span>${esc(x.c)}</span>`:''}</li>`).join('')}</ul>`:`<ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}`}
+     ${d.eq&&!d.x?`<p class="sd-eq"><b>Equipment:</b> ${esc(d.eq)}</p>`:''}
+     ${nl.length?(nl.length>1?`<ol class="sd-note">${nl.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="sd-note">${esc(nl[0])}</p>`):''}
+     ${d.x||d.ct?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`}).join('');
+  return `<div class="sheet"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Practice Plan</h1><div class="sh-sub">${esc(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} · ${tot} min · ${envLabel(plan.env)} · ${esc(ageLabel(plan.age))}</div><div class="sh-sub2">${esc(sheetTag(plan))}</div></div><div></div></div>
+   <div class="sh-quote">“${esc(Q[0])}” <b>— ${esc(Q[1])}</b></div>
+   <div class="sh-body"><aside class="sh-side"><h4>Run sheet</h4><ol class="sh-run">${(()=>{let o=0;return plan.blocks.map(b=>{const s=clock(plan.start,o);o+=+b.min;return `<li><b>${s}</b> ${esc(blockTitle(b))}</li>`}).join('')})()}</ol>
+    <h4>Today’s players</h4>${names.length?`<ul class="sh-ath">${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sh-none">No players marked present</p>'}
+    <h4>Setup</h4><ul class="sh-ath"><li>${envLabel(plan.env)}</li><li>${esc(AI.b)}</li><li>${esc(AI.h)}</li></ul>
+    ${plan.note?`<h4>Notes</h4><p>${esc(plan.note)}</p>`:''}</aside>
+   <div class="sh-drills">${cards||'<p>No drills yet.</p>'}</div></div></div>`;
+}
+const SHEET_CSS=`.sheet{background:#fbfaf6;color:#1d2433;padding:26px 30px 30px;font:400 13.5px/1.45 Barlow,Arial,sans-serif;border-radius:6px;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h1{font:700 32px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0;color:#15203a}
+.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding-bottom:12px;border-bottom:2px solid #15203a}
+.sh-team{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#15203a}
+.sh-t{text-align:center}.sh-sub{font:700 13px/1.3 Barlow,Arial,sans-serif;color:#c2410c;margin-top:8px}.sh-sub2{font:600 13px Barlow,Arial,sans-serif;color:#4a5568;margin-top:3px}
+.sh-quote{margin:16px 0 18px;padding:10px 16px;border-left:3px solid #e2571b;border-right:3px solid #e2571b;background:#fff;font-style:italic;text-align:center}
+.sh-quote b{font-style:normal;color:#c2410c}
+.sh-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px}
+.sh-side h4{font:700 16px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;border-bottom:2px solid #15203a;margin:0 0 8px;padding-bottom:3px;color:#15203a}
+.sh-side ol,.sh-side ul{margin:0 0 20px;padding-left:18px}.sh-side li{margin-bottom:5px}
+.sh-run{list-style:none;padding-left:0!important}.sh-run b{display:inline-block;min-width:38px;color:#c2410c}.sh-none{font-style:italic;color:#8a8f99;margin:0 0 20px}
+.sh-drills{columns:2;column-gap:24px}
+.sd{break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;margin:0 0 20px}
+.sd h3{font:700 20px/1.15 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0 0 6px;color:#15203a}
+.sd h3 small{font:400 13px Barlow,Arial,sans-serif;color:#4a5568}
+.sd-n{color:#c2410c}
+.sd ul,.sd ol{margin:0 0 8px;padding-left:18px}.sd li{margin:2px 0}.sd p{margin:0 0 8px}
+.sd-sub li span{color:#4a5568}.sd-cue{color:#15203a}.sd-eq{color:#4a5568}
+.sd-x h3{border-top:1px dashed #c9c2b2;padding-top:8px}
+.sd-fig{background:#fff;border:1px solid #e3ddd0;border-radius:6px;padding:6px}.sd-fig svg{display:block;width:100%;height:auto}
+.sd-note{background:#fdeee4;padding:4px 8px 4px 24px;border-radius:4px}p.sd-note{padding-left:8px}
+.handout h2{font:700 28px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#15203a;margin:0}
+.handout h3{font:700 19px "Barlow Condensed",Arial,sans-serif;color:#15203a;margin:16px 0 6px}
+.handout .hd-cues{background:#fff;border-left:3px solid #e2571b;padding:8px 14px 8px 30px;margin:14px 0}
+.handout .hd-grid{columns:2;column-gap:24px}
+.handout table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}.handout th{background:#15203a;color:#fff;text-align:left;padding:5px 7px}.handout td{border-bottom:1px solid #d9d4c7;padding:9px 7px;vertical-align:top}
+@media (max-width:760px){.sh-body{grid-template-columns:1fr}.sh-drills,.handout .hd-grid{columns:1}.sh-head{grid-template-columns:1fr}.sheet{padding:18px 14px}}
+@media print{.sh-drills,.handout .hd-grid{columns:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}.sd{display:block;margin-bottom:14px}.sh-head,.sh-quote{break-after:avoid}}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+SHEET_CSS+'</style>');
+
+function planText(plan){let o=0;const L=[(S.set.team?S.set.team+' — ':'')+'Practice Plan',fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+totalMin(plan)+' min · '+envLabel(plan.env)+' · '+ageLabel(plan.age),sheetTag(plan),''];
+  plan.blocks.forEach((b,i)=>{const d=edDrill(b);if(!d)return;L.push(`${i+1}. ${clock(plan.start,o)}  ${blockTitle(b)} (${b.min} min)`);o+=+b.min;
+    const sub=subLines(b);if(sub.length)sub.forEach(x=>L.push('   - '+x.t));else if(!d.x)d.h.forEach(x=>L.push('   - '+x));
+    if(!d.x&&!d.ct&&d.cu.length)L.push('   Coach it: '+d.cu.join(' '));noteLines(b.note).forEach(x=>L.push('   * '+x));L.push('')});
+  const names=(plan.present||[]).filter(n=>S.set.roster.includes(n));if(names.length)L.push('Players: '+names.join(', '));if(plan.note)L.push('Note: '+plan.note);return L.join('\n')}
+
+/* ---------- handouts ---------- */
+const cuesFor=k=>S.cues[k]||SK[k][2];
+function skillDrills(k,age){return pool().filter(d=>(d.k||[]).includes(k)&&fitsAge(d,age)).sort((a,b)=>(b.home?1:0)-(a.home?1:0)).slice(0,4)}
+function skillHandoutHTML(k,age){const ds=skillDrills(k,age);
+  return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h2>${esc(SK[k][1])}</h2><div class="sh-sub">${esc(CATN[SK[k][0]])} · ${esc(ageLabel(age))} · Player handout</div></div><div></div></div>
+   <h3>What we look for</h3><ol class="hd-cues">${cuesFor(k).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <h3>Drills to work on</h3><div class="hd-grid">${ds.map(d=>`<article class="sd"><h3>${esc(d.n)} <small>(${d.m} min${d.home?', on your own':''})</small></h3><p>${esc(d.p)}</p><ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.eq?`<p class="sd-eq"><b>You need:</b> ${esc(d.eq)}</p>`:''}<div class="sd-fig">${drillVisual(d)}</div></article>`).join('')||'<p>No drills for this age yet.</p>'}</div>
+   <h3>My week</h3><table><tr><th>Day</th><th>Drill</th><th>Minutes</th><th>Makes / reps</th></tr>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</table></div>`}
+function ftHandoutHTML(age){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h2>Shooting log</h2><div class="sh-sub">${esc(ageLabel(age))} · Free throws and spot shots</div></div><div></div></div>
+  <h3>My free-throw routine</h3><ol class="hd-cues">${cuesFor('ft').concat(['Write it here: ______________________________']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <h3>Every day: 50 free throws and 50 spot shots</h3><table><tr><th>Date</th><th>Free throws (of 50)</th><th>Corners</th><th>Wings</th><th>Top</th><th>Total %</th></tr>${Array.from({length:12},()=>'<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>').join('')}</table></div>`}
+
+/* ---------- views ---------- */
+const chip=(act,v,label,on,cls)=>`<button class="chip ${on?'on':''} ${cls||''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
+const V={};
+V.today=function(){
+  const date=ui.date,plan=S.plans[date];
+  let h=`<section class="card"><div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(date))}${date===TODAY?' <span class="tag n">Today</span>':''}</h2><input type="date" id="datepick" value="${date}" aria-label="Pick a date"><button data-act="day" data-v="1" aria-label="Next day">›</button></div>
+   <div class="row small"><label class="f" style="flex:1;min-width:200px">Team name<input type="text" id="teamname_in" value="${esc(S.set.team)}" placeholder="Shown on printed plans"></label></div></section>`;
+  if(plan&&!ui.rebuild)return h+planView(plan);
+  const o=ui.ci||(ui.ci={env:plan?plan.env:S.set.env,age:plan?plan.age:S.set.age,phase:plan?plan.phase:S.set.phase,minutes:plan?plan.minutes:S.set.minutes,start:plan?plan.start:S.set.start,focus:plan?clone(plan.focus):[],stations:S.set.stations,fcat:'shoot',note:''});
+  const ph=phaseOf(o.phase),AI=AGEINFO(o.age);
+  h+=`<section class="card"><div class="hero"><div class="stack"><div class="eyebrow">Before I build it</div><h3>Practice check-in</h3><p class="muted">Answer a few questions and the planner builds a timed practice from ${pool().length} drills. You can swap, reorder and edit every drill after.</p></div>${dgSVG('shell')}</div>
+   <div class="q"><b>Gym space</b><div class="chips">${chip('cienv','f','Full court',o.env==='f')}${chip('cienv','h','Half court only',o.env==='h')}</div></div>
+   <div class="q"><b>Age level</b><div class="chips">${AGES.map(x=>chip('ciage',x[0],x[1],+o.age===x[0])).join('')}</div>
+   <p class="small muted">${esc(ageLabel(o.age))}: ${esc(AI.b)} · ${esc(AI.h)}. Drills for older ages are left out.</p></div>
+   <div class="q"><b>Point in the season</b><div class="chips">${PHASES.map(p=>chip('ciphase',p[0],p[1],o.phase===p[0])).join('')}</div><p class="small muted">${esc(ph[2])}</p></div>
+   <div class="grid2"><label class="f">Minutes<input type="number" id="ci_min" min="20" max="240" step="5" value="${o.minutes}"></label><label class="f">Start time (optional)<input type="time" id="ci_start" value="${esc(o.start||'')}"></label></div>
+   <div class="q"><b>Skill stations</b><div class="chips">${chip('cist','skill','Handling · Shooting · Finishing · Defense',o.stations==='skill')}${chip('cist','pos','Guards · Wings · Posts · Rebounding',o.stations==='pos')}</div></div>
+   <div class="q"><b>Focus today (optional): pick the skills to work on</b>
+    <div class="chips">${CATS.map(c=>chip('cifcat',c[0],c[1],o.fcat===c[0])).join('')}</div>
+    <div class="chips">${SKBYCAT(o.fcat).map(k=>chip('cifocus',k,SK[k][1],o.focus.includes(k),'g')).join('')}</div>
+    ${o.focus.length?`<p class="small">Selected: ${o.focus.map(k=>`<span class="tag g">${esc(SK[k][1])}</span>`).join(' ')} <button class="ghost sm" data-act="ciclear">Clear</button></p>`:''}</div>
+   <label class="f">Note for today (optional)<input type="text" id="ci_note" value="${esc(o.note||'')}" placeholder="Example: only two baskets, game Friday vs a zone team"></label>
+   <div class="row"><button class="pri big" data-act="build">Build practice plan</button><button data-act="blank">Start from a blank plan</button>${plan?'<button data-act="cancelRebuild">Keep current plan</button>':''}</div></section>`;
+  return h;
+};
+const pkChips=[['','All'],['fav','My favorites']].concat(CATS);
+function pickerItems(plan){
+  const q=(ui.dq||'').toLowerCase().trim(),c=ui.cat,k=ui.skill,inP=new Set(plan.blocks.map(b=>b.id));
+  let ds=pool().filter(d=>fb(d.id).rating!=='ban'&&(ui.allAges||fitsAge(d,plan.age)));
+  if(c==='fav')ds=ds.filter(d=>fb(d.id).fav||fb(d.id).rating==='great');else if(c)ds=ds.filter(d=>d.c===c);
+  if(k)ds=ds.filter(d=>(d.k||[]).includes(k));
+  if(q)ds=ds.filter(d=>(d.n+' '+CATN[d.c]+' '+(d.k||[]).map(x=>SK[x]?SK[x][1]:'').join(' ')).toLowerCase().includes(q));
+  ds.sort((a,b)=>(fitsEnv(b,plan.env)-fitsEnv(a,plan.env))||((fb(b.id).fav?1:0)-(fb(a.id).fav?1:0))||a.n.localeCompare(b.n));
+  return {n:ds.length,h:ds.map(d=>{const off=!fitsEnv(d,plan.env);return `<div class="pk ${inP.has(d.id)?'in':''} ${off?'off':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(myEd(d.id).n||d.n)}</span><span class="pk-m">${off?'<span class="tag w">Full court</span> ':''}${esc(CATN[d.c])} · ${d.m} min</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`}).join('')||'<p class="small muted">No drills match.</p>'};
+}
+const ktags=d=>(d.k||[]).slice(0,3).map(k=>`<span class="tag">${esc(SK[k]?SK[k][1]:k)}</span>`).join('');
+function subEditor(plan,b,i){const d=byId(b.id);
+  if(d.ct==='rounds'){const opts=pool().filter(x=>x.c==='shoot'&&fitsAge(x,plan.age));
+    return `<div class="q"><b class="small">Rounds</b>${(b.sub||[]).map((s,j)=>`<div class="row subrow"><span class="bn">${j+1}</span><select data-sub="${i}:${j}" aria-label="Round ${j+1} drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove round">×</button></div>`).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a round</button></div></div>`}
+  const per=(b.sub||[]).length?Math.round(b.min/b.sub.length):0;
+  return `<div class="q"><b class="small">Stations (${(b.sub||[]).length} × ${per} min)</b>${(b.sub||[]).map((s,j)=>{const opts=pool().filter(x=>x.c===s.cat&&fitsAge(x,plan.age));return `<div class="row subrow"><input type="text" class="slab" data-slab="${i}:${j}" value="${esc(s.lab)}" aria-label="Station name"><select data-scat="${i}:${j}" aria-label="Station area">${CATS.map(c=>`<option value="${c[0]}" ${c[0]===s.cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select><select data-sub="${i}:${j}" aria-label="Station drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}${fitsEnv(x,plan.env)?'':' (full court)'}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove station">×</button></div>`}).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a station</button></div></div>`;
+}
+function blockRow(plan,b,i,t){
+  const d=byId(b.id);if(!d)return'';const e=edDrill(b),f=fb(d.id),open=ui.bopen===i,off=!fitsEnv(d,plan.env),young=!fitsAge(d,plan.age);
+  let h=`<li class="brow ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(blockTitle(b))}. Press space for a similar drill."><span class="hdl" data-drag="blk" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn" title="Start time">${esc(t)}</span>
+   <div class="bmain">${d.x?`<input type="text" value="${esc(b.label||d.n)}" data-blabel="${i}" aria-label="Name of this block">`:`<button class="bname" data-act="bopen" data-v="${i}" aria-expanded="${open}">${esc(blockTitle(b))} <span aria-hidden="true">✎</span></button>`}
+    <div class="row small"><label class="row"><input type="number" class="bnum" min="1" max="120" value="${b.min}" data-bmin="${i}" aria-label="Minutes"> min</label>${d.x?'':`<span class="tag n">${esc(CATN[d.c])}</span>`}${off?'<span class="tag w">Needs full court</span>':''}${young?'<span class="tag b">Older ages</span>':''}${b.why?`<span class="tag g">${esc(b.why)}</span>`:''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}</div>
+    ${d.ct&&!open?`<div class="small muted">${subLines(b).map(x=>esc(x.t)).join(' · ')}</div>`:''}</div>
+   <button class="sm xbtn" data-act="rm" data-i="${i}" aria-label="Remove ${esc(blockTitle(b))}">×</button>`;
+  if(open&&!d.x)h+=`<div class="bdet">
+     <div class="bdet-grid"><div class="bedit">
+      ${d.ct?`<p class="small muted">${esc(d.p)}</p>`+subEditor(plan,b,i):`<p class="small">${esc(e.p)}</p>
+      <label class="f small">Drill name<input type="text" data-bed="${i}:n" value="${esc(e.n)}"></label>
+      <label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
+      <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>
+      ${e.eq?`<p class="small"><b>Equipment:</b> ${esc(e.eq)}</p>`:''}
+      <div class="row small">${ktags(d)}</div>`}
+      ${d.ct?'':`<div class="acts"><span class="small muted">${isEdited(b)?'Edited for this practice.':(Object.keys(myEd(d.id)).length?'Using your saved version.':'Changes apply to this practice.')}</span>${isEdited(b)?`<button class="sm" data-act="edKeep" data-i="${i}">Save as my version</button>`:''}${isEdited(b)||Object.keys(myEd(d.id)).length?`<button class="sm" data-act="edReset" data-i="${i}">Reset to original</button>`:''}</div>
+      <p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>`}</div>
+      ${d.ct?'':`<div class="bdet-fig">${drillVisual(d)}${KEY}</div>`}</div>
+     <label class="f small">Notes for this block (one per line)<textarea data-bnote="${i}" rows="2">${esc(b.note||'')}</textarea></label>
+     ${d.ct?'':`<div class="acts"><button class="sm" data-act="swap" data-i="${i}">Swap for a similar drill</button><label class="small row">Your video link <input type="url" data-flink="${d.id}" value="${esc(f.link||'')}" placeholder="https://…" style="min-width:200px"></label></div>
+     <div class="acts"><span class="small muted">How did it go?</span>${chip('rate',d.id+':great','Worked great',f.rating==='great','g')}${chip('rate',d.id+':meh','Did not work well',f.rating==='meh','w')}${chip('rate',d.id+':ban','Never run again',f.rating==='ban','b')}</div>`}</div>`;
+  return h+'</li>';
+}
+function planView(plan){
+  const tot=totalMin(plan),roster=S.set.roster,pres=plan.present||[],pk=pickerItems(plan);
+  const offN=plan.blocks.filter(b=>{const d=byId(b.id);return d&&!fitsEnv(d,plan.env)}).length;
+  let o=0;const times=plan.blocks.map(b=>{const t=clock(plan.start,o);o+=+b.min;return t});
+  return `<section class="card"><div class="row spread"><div class="stack"><div class="eyebrow">${envLabel(plan.env)} · ${esc(ageLabel(plan.age))} · ${esc(phaseOf(plan.phase)[1])} · ${tot} min total${plan.minutes&&tot!==+plan.minutes?` (planned ${plan.minutes})`:''}</div>
+    <h3>${esc(sheetTag(plan))}</h3>${plan.note?`<p class="small muted">${esc(plan.note)}</p>`:''}</div>
+    <div class="row"><button class="pri big" data-act="viewPlan">View practice sheet</button><button data-act="rebuild">Rebuild</button></div></div>
+    <div class="row"><div class="chips">${chip('penv','f','Full court',plan.env==='f')}${chip('penv','h','Half court',plan.env==='h')}</div><label class="row small">Age <select id="page" aria-label="Age level">${AGES.map(x=>`<option value="${x[0]}" ${+plan.age===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label><label class="row small">Start <input type="time" id="pstart" value="${esc(plan.start||'')}"></label>${plan.minutes&&tot!==+plan.minutes?`<button class="sm" data-act="fit">Fit to ${plan.minutes} min</button>`:''}</div>
+    ${offN?`<p class="note">${offN} ${offN===1?'drill needs':'drills need'} a full court. Press Swap on ${offN===1?'it':'them'}, or Rebuild.</p>`:''}</section>
+   <div class="bld"><section class="card pk-panel" aria-label="Add drills"><h3>Add drills</h3>
+    <div class="row"><button class="dash" style="flex:1" data-act="talk" data-v="talk">+ Team talk</button><button class="dash" style="flex:1" data-act="talk" data-v="water">+ Water break</button></div>
+    <input type="search" id="dsearch" placeholder="Search drills…" value="${esc(ui.dq||'')}" aria-label="Search drills">
+    <div class="pk-filters"><label class="f small">Area<select id="pkcat" aria-label="Drill area">${pkChips.map(x=>`<option value="${x[0]}" ${ui.cat===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
+    ${ui.cat&&SKBYCAT(ui.cat).length?`<label class="f small">Skill<select id="pkskill" aria-label="Skill">${['<option value="">Any skill</option>'].concat(SKBYCAT(ui.cat).map(k=>`<option value="${k}" ${ui.skill===k?'selected':''}>${esc(SK[k][1])}</option>`)).join('')}</select></label>`:''}</div>
+    <label class="row small"><input type="checkbox" id="allages" ${ui.allAges?'checked':''}> Show drills for older ages</label>
+    <div class="pklist" id="pklist">${pk.h}</div><p class="small muted" id="pkfoot">${pk.n} drill${pk.n===1?'':'s'}. Click one to add it. ☆ = favorite.</p></section>
+   <section class="card"><div class="row spread"><h3>Practice run sheet</h3><span class="small muted">${tot} min${plan.start?` · ${clock(plan.start,0)} to ${clock(plan.start,tot)}`:''}</span></div>
+    <p class="hint">Drag <b>⠿</b> to reorder. Click a drill’s name for steps, cues and its court diagram. Focus a drill and press <kbd>Space</kbd> for a similar one.</p>
+    <ol class="bl" data-list="blk">${plan.blocks.map((b,i)=>blockRow(plan,b,i,times[i])).join('')||'<li class="small muted">No drills yet. Pick some from the list.</li>'}</ol>
+    <div class="q"><b>Who’s here today</b>${roster.length?`<div class="chips">${roster.map(p=>chip('present',p,p,pres.includes(p))).join('')}</div><div class="row"><button class="sm ghost" data-act="presAll">Everyone</button><button class="sm ghost" data-act="presNone">Nobody</button></div>`:''}
+     <details><summary>${roster.length?'Edit roster':'Add your roster'}</summary><textarea id="roster" rows="5" placeholder="One player per line">${esc(roster.join('\n'))}</textarea><button class="sm" data-act="rosterSave">Save roster</button></details></div>
+    <label class="f small">Note on the printed plan<input type="text" id="pnote" value="${esc(plan.note||'')}"></label>
+    <div class="row" style="margin-top:6px"><button class="pri big" data-act="viewPlan">View practice sheet</button><button data-act="copy">Copy as text</button><button class="ghost" data-act="delPlan">Delete this plan</button></div></section></div>`;
+}
+V.sheet=function(){
+  const d=ui.date,plan=S.plans[d];
+  const bar=`<div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(d))}</h2><button data-act="day" data-v="1" aria-label="Next day">›</button></div>`;
+  if(!plan)return `<section class="card noprint">${bar}<p class="muted">No practice planned for this day.</p><div class="row"><a href="#today"><button class="pri">Plan a practice</button></a></div></section>`;
+  return `<section class="card noprint"><div class="row spread">${bar}<div class="row"><a href="#today"><button>Change drills</button></a><button data-act="quote">New quote</button><button data-act="copy">Copy as text</button><button class="pri" data-act="print">Print</button></div></div><p class="small muted">Click any drill below to edit it. Changes save as you go.</p></section><div class="sheet-wrap">${sheetHTML(plan,true)}</div>`;
+};
+V.handouts=function(){
+  const age=(S.plans[ui.date]||{}).age||S.set.age;
+  const top=`<section class="card noprint"><div class="eyebrow">Player handouts</div><h3>Give players something to work on at home</h3>
+   <div class="chips">${chip('hv','skill','Skill handout',ui.hv==='skill')}${chip('hv','log','Shooting log',ui.hv==='log')}</div>
+   ${ui.hv==='skill'?`<div class="hpick"><label class="f small">Area<select id="hcat">${CATS.map(c=>`<option value="${c[0]}" ${ui.hcat===c[0]?'selected':''}>${esc(c[1])}</option>`).join('')}</select></label><label class="f small">Skill<select id="hskill">${SKBYCAT(ui.hcat).map(k=>`<option value="${k}" ${ui.hskill===k?'selected':''}>${esc(SK[k][1])}</option>`).join('')}</select></label></div>
+   <details><summary>Edit what we look for</summary><textarea id="hcues" rows="5">${esc(cuesFor(ui.hskill).join('\n'))}</textarea><div class="row"><button class="sm" data-act="cuesSave">Save cues</button><button class="sm ghost" data-act="cuesReset">Reset</button></div></details>`:''}
+   <div class="row"><button class="pri" data-act="print">Print handout</button><span class="small muted">For ${esc(ageLabel(age))}. Change the age on the Day plan.</span></div></section>`;
+  return top+`<div class="sheet-wrap">${ui.hv==='log'?ftHandoutHTML(age):skillHandoutHTML(ui.hskill,age)}</div>`;
+};
+
+/* ---------- render and routing ---------- */
+const view=$('#view');
+const curPlan=()=>S.plans[ui.date];
+function render(){
+  $('#teamname').textContent=S.set.team||'';
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ui.tab));
+  const y=window.scrollY,pl=$('#pklist'),ps=pl?pl.scrollTop:0;
+  view.innerHTML=(V[ui.tab]||V.today)();
+  const pl2=$('#pklist');if(pl2)pl2.scrollTop=ps;window.scrollTo(0,y);
+}
+function route(){const h=(location.hash||'#today').slice(1);ui.tab=V[h]?h:'today';ui.sedit=-1;render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+function savePlan(){save();render()}
+function setDate(d){ui.date=d;ui.ci=null;ui.rebuild=false;ui.bopen=null;ui.sedit=-1;render()}
+
+view.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const act=t.dataset.act,v=t.dataset.v,i=+t.dataset.i,plan=curPlan(),o=ui.ci;
+  switch(act){
+   case 'day':setDate(addDays(ui.date,+v));break;
+   case 'cienv':o.env=v;render();break;
+   case 'ciage':o.age=+v;render();break;
+   case 'ciphase':o.phase=v;if(v==='shoot'&&o.minutes>75)o.minutes=60;render();break;
+   case 'cist':o.stations=v;render();break;
+   case 'cifcat':o.fcat=v;render();break;
+   case 'cifocus':o.focus=o.focus.includes(v)?o.focus.filter(x=>x!==v):o.focus.concat(v);render();break;
+   case 'ciclear':o.focus=[];render();break;
+   case 'build':{Object.assign(S.set,{env:o.env,age:o.age,phase:o.phase,minutes:o.minutes,start:o.start,stations:o.stations});
+     const old=S.plans[ui.date];const p=buildPlan(ui.date,o);if(old)p.present=old.present||[];S.plans[ui.date]=p;ui.ci=null;ui.rebuild=false;ui.bopen=null;savePlan();toast('Practice built: '+totalMin(p)+' minutes.');break}
+   case 'blank':S.plans[ui.date]={date:ui.date,env:o.env,age:o.age,phase:o.phase,minutes:o.minutes,start:o.start,focus:o.focus,note:o.note||'',blocks:[],present:[],created:Date.now()};ui.ci=null;ui.rebuild=false;savePlan();break;
+   case 'cancelRebuild':ui.rebuild=false;ui.ci=null;render();break;
+   case 'rebuild':ui.rebuild=true;ui.ci=null;render();window.scrollTo(0,0);break;
+   case 'viewPlan':location.hash='#sheet';break;
+   case 'penv':plan.env=v;savePlan();break;
+   case 'fit':fitClock(plan.blocks,+plan.minutes);savePlan();break;
+   case 'pAdd':{const d=byId(v);plan.blocks.push({id:v,min:d.m});savePlan();toast('Added '+d.n+'.');break}
+   case 'talk':plan.blocks.push({id:v,min:byId(v).m});savePlan();break;
+   case 'fav':setFb(v,{fav:!fb(v).fav});render();break;
+   case 'rm':plan.blocks.splice(i,1);ui.bopen=null;savePlan();break;
+   case 'bopen':ui.bopen=ui.bopen===+v?null:+v;render();break;
+   case 'swap':if(swapBlock(plan,i))savePlan();else toast('No other drill like this one fits.');break;
+   case 'rate':{const [id,r]=v.split(':');setFb(id,{rating:fb(id).rating===r?'':r});render();break}
+   case 'subAdd':{const b=plan.blocks[+v],d=byId(b.id);const cat=d.ct==='rounds'?'shoot':'ball';const used=new Set(plan.blocks.flatMap(x=>(x.sub||[]).map(s=>s.id)));const pick=pool().find(x=>x.c===cat&&fitsAge(x,plan.age)&&!used.has(x.id));b.sub=(b.sub||[]).concat(d.ct==='rounds'?[{id:pick?pick.id:'spot'}]:[{lab:'Station',cat,id:pick?pick.id:''}]);savePlan();break}
+   case 'subRm':{const [bi,j]=v.split(':').map(Number);plan.blocks[bi].sub.splice(j,1);savePlan();break}
+   case 'edKeep':{const b=plan.blocks[i];S.ed[b.id]=Object.assign({},myEd(b.id),b.ed||{});delete b.ed;savePlan();toast('Saved. Future practices use your version.');break}
+   case 'edReset':{const b=plan.blocks[i];delete b.ed;delete b.label;delete S.ed[b.id];savePlan();break}
+   case 'present':plan.present=(plan.present||[]).includes(v)?plan.present.filter(x=>x!==v):(plan.present||[]).concat(v);savePlan();break;
+   case 'presAll':plan.present=S.set.roster.slice();savePlan();break;
+   case 'presNone':plan.present=[];savePlan();break;
+   case 'rosterSave':S.set.roster=[...new Set($('#roster').value.split('\n').map(x=>x.trim()).filter(Boolean))];savePlan();toast('Roster saved.');break;
+   case 'copy':{const txt=planText(plan);try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it into a doc, text or email.'),()=>toast('Copy was blocked here.'))}catch(err){toast('Copy was blocked here.')}break}
+   case 'delPlan':if(t.dataset.sure){delete S.plans[ui.date];ui.ci=null;savePlan();toast('Plan deleted.')}else{t.dataset.sure=1;t.textContent='Press again to delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Delete this plan'}},3000)}break;
+   case 'quote':plan.q=qIndex(plan)+1;savePlan();break;
+   case 'sedit':if(ui.sedit===+v&&e.target.closest('.sd-editing'))return;if(e.target.closest('.sd-editing')&&t.tagName!=='BUTTON')return;ui.sedit=+v;render();break;
+   case 'print':{let ok=true;try{window.print()}catch(err){ok=false}if(!ok)toast('Printing is blocked here. Open the page in its own browser tab to print.');break}
+   case 'hv':ui.hv=v;render();break;
+   case 'cuesSave':S.cues[ui.hskill]=$('#hcues').value.split('\n').map(x=>x.trim()).filter(Boolean);savePlan();toast('Cues saved.');break;
+   case 'cuesReset':delete S.cues[ui.hskill];savePlan();break;
+  }
+});
+view.addEventListener('keydown',e=>{
+  if(e.key===' '&&e.target.classList&&e.target.classList.contains('brow')){e.preventDefault();const i=+e.target.dataset.blk;if(swapBlock(curPlan(),i)){save();render();const li=view.querySelector(`[data-blk="${i}"]`);if(li)li.focus()}else toast('No other drill like this one fits.')}
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('sd-ed')){e.preventDefault();e.target.click()}
+});
+const setBed=(el,plan)=>{const [i,k]=el.dataset.bed.split(':'),b=plan.blocks[+i];b.ed=b.ed||{};b.ed[k]=k==='h'||k==='cu'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value;save()};
+view.addEventListener('input',e=>{const t=e.target,plan=curPlan(),D=t.dataset;
+  if(t.id==='teamname_in'){S.set.team=t.value;save();$('#teamname').textContent=t.value;return}
+  if(t.id==='ci_note'){ui.ci.note=t.value;return}
+  if(t.id==='dsearch'){ui.dq=t.value;const pk=pickerItems(plan);$('#pklist').innerHTML=pk.h;$('#pkfoot').textContent=pk.n+' drill'+(pk.n===1?'':'s')+'. Click one to add it. ☆ = favorite.';return}
+  if(t.id==='pnote'){plan.note=t.value;save();return}
+  if(D.bed){setBed(t,plan);return}
+  if(D.bnote!=null){plan.blocks[+D.bnote].note=t.value;save();return}
+  if(D.blabel!=null){plan.blocks[+D.blabel].label=t.value;save();return}
+  if(D.slab){const [i,j]=D.slab.split(':').map(Number);plan.blocks[i].sub[j].lab=t.value;save();return}
+  if(D.flink){setFb(D.flink,{link:t.value.trim()});return}
+});
+view.addEventListener('change',e=>{const t=e.target,plan=curPlan(),D=t.dataset;
+  if(t.id==='datepick'&&t.value){setDate(t.value);return}
+  if(t.id==='ci_min'){ui.ci.minutes=Math.max(20,Math.min(240,+t.value||90));return}
+  if(t.id==='ci_start'){ui.ci.start=t.value;return}
+  if(t.id==='page'){plan.age=+t.value;savePlan();return}
+  if(t.id==='pstart'){plan.start=t.value;savePlan();return}
+  if(t.id==='pkcat'){ui.cat=t.value;ui.skill='';render();return}
+  if(t.id==='pkskill'){ui.skill=t.value;render();return}
+  if(t.id==='allages'){ui.allAges=t.checked;render();return}
+  if(t.id==='hcat'){ui.hcat=t.value;ui.hskill=SKBYCAT(t.value)[0];render();return}
+  if(t.id==='hskill'){ui.hskill=t.value;render();return}
+  if(D.bmin!=null){plan.blocks[+D.bmin].min=Math.max(1,Math.min(240,+t.value||1));savePlan();return}
+  if(D.sub){const [i,j]=D.sub.split(':').map(Number);plan.blocks[i].sub[j].id=t.value;savePlan();return}
+  if(D.scat){const [i,j]=D.scat.split(':').map(Number),s=plan.blocks[i].sub[j];s.cat=t.value;const d=pool().find(x=>x.c===t.value&&fitsAge(x,plan.age));s.id=d?d.id:'';s.lab=CATN[t.value];savePlan();return}
+  if(D.bed||D.bnote!=null||D.blabel!=null){if(ui.tab==='today')render()}
+});
+
+/* drag to reorder */
+let drag=null;
+view.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h)return;e.preventDefault();drag={i:+h.dataset.i,li:h.closest('li'),to:null};drag.li.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(err){}});
+view.addEventListener('pointermove',e=>{if(!drag)return;view.querySelectorAll('.drop,.drop-end').forEach(x=>x.classList.remove('drop','drop-end'));
+  const el=document.elementFromPoint(e.clientX,e.clientY),li=el&&el.closest('ol[data-list="blk"]>li.brow');if(!li){drag.to=null;return}
+  const r=li.getBoundingClientRect(),before=e.clientY<r.top+r.height/2,idx=+li.dataset.blk;drag.to=before?idx:idx+1;li.classList.add(before?'drop':'drop-end')});
+const endDrag=()=>{if(!drag)return;const {i,to}=drag;drag=null;if(to!=null&&to!==i&&to!==i+1){const bl=curPlan().blocks,[b]=bl.splice(i,1);bl.splice(to>i?to-1:to,0,b);ui.bopen=null;savePlan()}else render()};
+view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
+
+route();
+}</script></body></html>
